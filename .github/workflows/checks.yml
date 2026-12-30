@@ -1,0 +1,19 @@
+name: Source checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: python3 TestLauncher.py
+      - run: g++ -std=c++11 -Wall -Wextra RendererTest.cpp -o /tmp/renderer-test && /tmp/renderer-test
+      - name: Check for accidental game and build files
+        run: |
+          if git ls-files | grep -Ei '(^|/)(Play|SAVE|MOVIE|MACRO|SAKURA[123]|build)/|\.(exe|dll|pdb|obj|ico|bin|dat|mpg|wav|log|zip|mdf|mds|iso)$|(^|/)env\.json$'; then
+            echo "Remove private data or compiled outputs."
+            exit 1
+          fi
