@@ -1,0 +1,5 @@
+# Preserve the tested mixed CP932 and UTF-8 source bytes on every platform.
+* -text
+*.md text eol=lf
+*.yml text eol=lf
+*.cmd text eol=crlf
