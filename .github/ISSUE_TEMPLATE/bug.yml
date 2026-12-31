@@ -1,0 +1,58 @@
+name: Bug report
+description: Report a reproducible problem with the launcher or a supported build.
+title: "[Bug] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read the [troubleshooting guide](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/blob/main/docs/TROUBLESHOOTING.md) first. For security concerns use SECURITY.md. Never upload game files, saves, credentials or full logs.
+  - type: input
+    id: version
+    attributes:
+      label: Exact version or commit
+      placeholder: "3.9.0 Preview 4, upgraded from Preview 3"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Windows version, display and input
+      description: Include display scaling, resolution and controller type when relevant.
+      placeholder: "Windows 11 x64, 1920 × 1080, 125%, keyboard"
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Where does the problem occur?
+      options:
+        - Setup or data detection
+        - Display or dialogue
+        - Controller or launcher navigation
+        - Saves or screenshots
+        - Repair or update
+        - Building from source
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How can we reproduce it?
+      description: Include your starting screen, relevant settings and the steps you took.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What did you expect, and what happened?
+      description: Include the exact error message and any workaround. Remove usernames and local paths.
+    validations:
+      required: true
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Privacy
+      options:
+        - label: I removed personal information and excluded private files.
+          required: true

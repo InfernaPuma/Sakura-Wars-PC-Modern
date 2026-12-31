@@ -1,0 +1,19 @@
+# 3.9 Preview 4 test record
+
+## Source update
+
+The cleaned source build passed local launcher compilation, synthetic storage and updater tests, the C++ filter test and two simulated GUI sessions under Mono using a separate matching engine. The source snapshot contains no executable. The results below describe the original Preview 4 player package.
+
+## Private Preview 4 checks
+
+- Compiled changed port files for Windows x86 with Clang 19 and linked against the existing 3.6.2 objects using LLD. The address canonicalization report matched the baseline. The build emitted legacy DirectDraw and DirectInput exception specification warnings. No unresolved symbols remained.
+- Tested 2x diagonal blending, CRT shading, scanlines, aspect fitting and remapping with C++ assertions and bounds and undefined behavior sanitizers.
+- Built against .NET Framework 4.8 reference assemblies. Checked String.Split compatibility and compared the five portable ZIP entries to build inputs.
+- Ran the packaged launcher on Mono with Xvfb, including both themes, six pages, simulated page navigation, gallery and backup image loading, ten old settings and two synthetic save files. Checked that both themes retain six display controls with no import button or sidebar picture. Checked sidebar and page contrast across all six pages. Verified the new default, all three fill options and persistence of Original 4:3. Tested both new fit calculations on a grid of client sizes up to 4096 by 2160, all four color strips on a synthetic frame and 1756 by 1368 as a representative window. F9 and actual compositing require Windows testing.
+- Exercised a synthetic 7,082-file inventory, changed content detection, staged folder replacement and rollback, save snapshot restoration, playtime accounting and old profile handling. The real DVD data was unavailable for an end-to-end repair.
+- Tested release JSON serialization, update selection, digest rejection, synthetic replacement, Data retention and invalid archive rejection. In Preview 3 the GitHub latest release request returned HTTP 404. The packaged checker under Mono used the environment CA bundle and returned no compatible release. With an empty trust store the request failed closed. Windows TLS behavior remains untested. No live update was installed.
+- ClamAV 1.4.6 reported zero detections across the ZIP and five extracted files. This is not a Windows Defender result or a guarantee of safety.
+
+## Still needs Windows 11
+
+Use a spare copy of Data. Check Defender and leave protections enabled. Verify startup on an English system, Japanese font fallback, new and existing profiles, DPI scaling, gameplay, F10, Alt+Enter, F12, XInput navigation and remapping, audio, cutscenes and save round trips. Test original-data repair and upgrade file locking on disposable copies. Benchmark frame pacing and loading before claiming performance gains. This build caches custom font checks and avoids repeated save directory listings. It does not change disk streaming.
