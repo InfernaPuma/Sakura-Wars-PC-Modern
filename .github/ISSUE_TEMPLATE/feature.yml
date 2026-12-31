@@ -1,0 +1,30 @@
+name: Feature request
+description: Suggest an improvement to the player or developer experience.
+title: "[Feature] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What are you trying to do?
+      description: Tell us where the current workflow gets in your way.
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: What would you change?
+      description: Describe the control, behavior or workflow you would like.
+    validations:
+      required: true
+  - type: textarea
+    id: test
+    attributes:
+      label: How would you know it works?
+      placeholder: "With a 16:10 display, I can see the entire picture without stretching."
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives and accessibility needs
+      description: Mention workarounds, hardware or input preferences. Leave out private data and game files.

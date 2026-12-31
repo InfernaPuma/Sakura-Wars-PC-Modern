@@ -1,22 +1,47 @@
 # Contributing
 
-Use a separate branch. Keep changes focused and describe how you tested them.
-Keep the original encoding of C++ and resource files. Some are CP932.
-Do not submit proprietary game data, executables, media, save files or build logs.
+Start with the [project overview](README.md). For a bug, provide a minimal reproduction and sanitized error text. For a feature, describe the use case and a testable result. Keep gameplay files and personal profiles out of pull requests.
 
-## Checks
+## Build the launcher
 
-- Run `python TestLauncher.py` with Python 3.10 or later.
-- Run `g++ -std=c++11 RendererTest.cpp -o renderer-test.exe` and execute the result.
-- For changes to Windows setup, use a fresh kit directory and your own installed game.
-  Check that Setup finishes, the original files are unchanged, and Play opens.
-- For rendering or input changes, check a dialogue line and choice on English
-  Windows, Alt+Enter, mouse positioning, controller reconnect, and save/reload
-  in the copied folder. Record what you did and what remains untested.
+The build script targets a Linux development host. Install Mono with WinForms, System.Drawing, compression, security and runtime serialization assemblies, mcs, monodis, Python 3, Inkscape, ImageMagick with the convert command, and a C++11 compiler. Set NET48_REF to the extracted Microsoft.NETFramework.ReferenceAssemblies.net48 1.0.3 reference directory containing mscorlib.dll.
 
-## Before sharing a release
+```sh
+export NET48_REF="/path/to/build/.NETFramework/v4.8"
+python3 build.py
+g++ -std=c++11 -Wall -Werror EngineChanges/test.cpp -o /tmp/modern-test
+/tmp/modern-test
+```
 
-Use a clean checkout. Run the tests, inspect the tracked file list and export
-only tracked sources with git archive. Do not zip a working installation.
-Keep the license files and credit upstream changes. Report the tested Windows,
-MSVC and SDK versions without personal information.
+The default build runs synthetic storage and update tests, compiles the x64 launcher, checks emitted String.Split signatures and writes the launcher and notices under dist. No game input or engine is required to compile. Gameplay and the full GUI harness require a matching private engine. A source checkout cannot reproduce the player package by itself.
+
+## Source layout
+
+| Files | Responsibility |
+| --- | --- |
+| Launcher.cs, Studio.cs, Pad.cs | Launch lifecycle, pages, themes and controller navigation |
+| Storage.cs, DataFolders.cs, Migration.cs, Portable.cs, Repair.cs | Asset inventory, profiles, saves and recovery |
+| Updates.cs, UpdatePanel.cs | Stable release selection, verification and replacement |
+| EngineChanges | C++ display and input changes, integration script and standalone tests |
+| LocalBuild.cs, BuildTests.cs | Optional legacy 3.6 developer workflow and fixture tests |
+
+EngineChanges/apply.py expects a clean, separate private 3.6.2 source baseline. It edits that copy in place. Do not apply it to the old public tag. A rebuild can change the executable digest. Review the output and toolchain before accepting a new identity in Storage.cs and build.py. The legacy developer tab does not generate the 3.9 engine.
+
+Maintainers with the reviewed engine may set SAKURA_ENGINE to its local path and run `python3 build.py --private-package` for local testing. Do not upload dist, archives or game resources. The [redistribution decision](REDISTRIBUTION.md) applies.
+
+## Test and submit
+
+Use an empty disposable extraction for UpgradeTest.cs. Compile it against System.Drawing and System.Windows.Forms beside the launcher, pass the full launcher path and use a graphical desktop. It creates synthetic settings, saves, images and screenshots. Never run it inside a player profile. Test gameplay separately on Windows with a copy of Data.
+
+Run `python3 verify_source.py` on a committed, clean source checkout. Check the [validation record](VALIDATION.md) and identify anything you could not test. Update docs and notices for changed behavior or upstream code. Keep the changes focused and retain attribution under [LICENSE](LICENSE).
+
+## Verify checksums
+
+From the repository root run `sha256sum -c SHA256SUMS` on Linux or in Git Bash. The manifest covers every tracked file except itself. To refresh it after reviewing and staging changes, run the following from a clean checkout with LF line endings.
+
+```sh
+git ls-files -z -- . ':!SHA256SUMS' | LC_ALL=C sort -z | xargs -0 sha256sum > SHA256SUMS
+git add SHA256SUMS
+```
+
+For an archive on Windows use `Get-FileHash -Algorithm SHA256 .\archive.zip` with the actual filename. Compare it to the separately supplied archive digest. GitHub-generated source archives can have different bytes.
