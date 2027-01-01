@@ -12,7 +12,8 @@ using Microsoft.Win32;
 using static System.IO.Path;
 
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly:System.Reflection.AssemblyVersion("3.9.0.5")]
+[assembly:System.Reflection.AssemblyVersion("3.9.0.6")]
+[assembly:System.Reflection.AssemblyInformationalVersion("3.9.0-beta.1")]
 internal partial class Launcher:Form {
     static string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     static readonly string data=Combine(Application.StartupPath,"Data");

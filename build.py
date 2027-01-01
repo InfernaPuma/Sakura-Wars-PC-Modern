@@ -4,7 +4,7 @@ from tempfile import TemporaryDirectory
 from subprocess import run
 import hashlib, os, shutil, zipfile
 base=Path(__file__).resolve().parent
-name="SakuraModern-3.9.0-preview.5-Launcher-x64.zip"
+name="SakuraModern-3.9.0-beta.1-Launcher-x64.zip"
 docs=["README.txt","CREDITS.md","LICENSE"]
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 with TemporaryDirectory() as d:

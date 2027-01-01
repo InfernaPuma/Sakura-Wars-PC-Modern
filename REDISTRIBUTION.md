@@ -1,4 +1,4 @@
-# Preview 5 distribution scope
+# 3.9.0 Beta 1 distribution scope
 
 The new launcher package contains SakuraModern.exe, README.txt, LICENSE and CREDITS.md. It embeds the community edits, patch script and display header. It excludes the compiled engine, baseline source archive, game data, Python and Microsoft build tools. The launcher retrieves the pinned public source and separate dependencies on request. Players supply game data. Keep the locally generated engine private. Local compilation does not settle rights to publish that output. The review below applies to the earlier compiled package.
 

@@ -1,4 +1,4 @@
-SAKURA WARS PC MODERN   /   3.9.0 Preview 5   /   Windows 11 x64
+SAKURA WARS PC MODERN   /   3.9.0 Beta 1   /   Windows 11 x64
 Portable launcher with local compilation. The engine is built on your PC.
 
 UPGRADING
@@ -86,5 +86,6 @@ Check for updates contacts GitHub on request. Apply update installs a
 compatible stable launcher package and keeps the old program files in
 Update-*.previous. Reopen the launcher. If Windows locks the executable,
 close it and use the manual upgrade steps above. Only use trusted packages.
-Keep security software on. This preview is unsigned and has not been
-verified on a clean Windows 11 system. See CREDITS.md.
+Keep security software on. This beta is unsigned. The project owner reported
+success with Preview 5 on an existing Windows 11 PC. A clean Windows 11
+installation still needs testing. See CREDITS.md for attribution.

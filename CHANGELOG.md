@@ -1,6 +1,12 @@
 # Changelog
 
-Only [v3.3.0](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/tree/v3.3.0) is the verified public baseline for this history. The later entries describe development builds, reviews and private tests. Version numbers do not imply a public download.
+## 3.9.0 Beta 1 — December 31, 2026
+
+- Download the portable launcher or the source archive separately. Both have SHA-256 checksums.
+- The launcher identifies Beta 1 in the title bar, overview and executable metadata.
+- Updated the installation guide and [test record](VALIDATION.md) after the project owner’s successful Windows 11 Preview 5 test. Engine changes are identical to Preview 5.
+
+The following development history starts from [v3.3.0](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/tree/v3.3.0). Some previews were private tests.
 
 ## 3.9.0 Preview 5 — build on the player’s PC
 

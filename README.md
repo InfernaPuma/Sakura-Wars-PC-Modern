@@ -2,13 +2,13 @@
 
 Play the Japanese PC DVD edition of *Sakura Wars* on Windows 11 with a resizable window, adjustable dialogue text and controller support. PC Modern keeps a separate copy of your game data, so you can experiment with display settings without changing the original installation.
 
-**3.9 Preview 5 · Windows x64 · Local build**
+**3.9.0 Beta 1 · Windows x64 · Local build**
 
 [Installation](docs/INSTALLATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
 ## First launch
 
-1. Extract **SakuraModern-3.9.0-preview.5-Launcher-x64.zip** into a writable folder. GitHub’s **Code → Download ZIP** contains developer sources. If you have a source checkout, see [building the launcher](CONTRIBUTING.md).
+1. Extract [**SakuraModern-3.9.0-beta.1-Launcher-x64.zip**](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/releases/download/v3.9.0-beta.1/SakuraModern-3.9.0-beta.1-Launcher-x64.zip) into a writable folder. GitHub’s **Code → Download ZIP** contains developer sources. If you have a source checkout, see [building the launcher](CONTRIBUTING.md).
 2. Open **SakuraModern.exe**. Select your installed Japanese PC DVD folder if it was not detected.
 3. Choose **Build & play**. The launcher downloads verified source and an isolated Python runtime, applies the current changes, then compiles and checks the engine. A working configuration offers **Play** on subsequent launches.
 
@@ -16,7 +16,9 @@ The first build requires Microsoft C++ Build Tools with x86 support and a Window
 
 ![Local engine setup with optional source selection and build log](docs/images/engine.png)
 
-**Preview status** — The Windows compiler installation and first game launch still need native Windows 11 testing. Back up your Data folder before trying this preview. See the [test record](VALIDATION.md).
+**Upgrading?** Back up your `Data` folder and follow the [upgrade guide](docs/INSTALLATION.md). The update checker skips prereleases.
+
+**Windows testing** — The project owner reported success with Preview 5 on an existing Windows 11 PC. Beta 1 keeps the same engine changes. Testing on a clean Windows installation is still pending. See the [test record](VALIDATION.md).
 
 ## Make the picture fit
 

@@ -11,7 +11,7 @@
 
 ## Tools and runtime
 
-Windows supplies .NET Framework. The source build uses Mono, Python, Inkscape and ImageMagick. The first-run local build uses [Python](https://docs.python.org/3/license.html) and [Microsoft Build Tools](https://visualstudio.microsoft.com/license-terms/). These tools are separate downloads. Preview 5 retrieves the [pinned 3.3 baseline](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/tree/81b377687aad90662a46c2159af06ce22369cfae) and applies the included source edits locally. It adds verified local compilation, a progress display and per-user engine activation.
+Windows supplies .NET Framework. The source build uses Mono, Python, Inkscape and ImageMagick. The first-run local build uses [Python](https://docs.python.org/3/license.html) and [Microsoft Build Tools](https://visualstudio.microsoft.com/license-terms/). These tools are separate downloads. 3.9.0 Beta 1 retrieves the [pinned 3.3 baseline](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/tree/81b377687aad90662a46c2159af06ce22369cfae) and applies the included source edits locally. It adds verified local compilation, a progress display and per-user engine activation.
 
 ## PL_MPEG
 

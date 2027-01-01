@@ -14,17 +14,17 @@
 
 ### Offline setup
 
-Prepare Microsoft C++ x86 build tools and a Windows SDK first. Use the exact archive URLs, names and SHA-256 hashes in [README.txt](../README.txt). Put the two unchanged ZIP files beside the launcher. You can also use **Engine → Browse** for the pinned project ZIP. The source baseline is the published 3.3 commit. The launcher embeds the changes needed for Preview 5. Do not substitute the latest GitHub branch archive.
+Prepare Microsoft C++ x86 build tools and a Windows SDK first. Use the exact archive URLs, names and SHA-256 hashes in [README.txt](../README.txt). Put the two unchanged ZIP files beside the launcher. You can also use **Engine → Browse** for the pinned project ZIP. The source baseline is the published 3.3 commit. The launcher embeds the changes needed for 3.9.0 Beta 1. Do not substitute the latest GitHub branch archive.
 
 ## Upgrade
 
 Close the game and both launchers. Back up your existing profile somewhere outside the app folder before starting.
 
-- **3.7 beta 7 or later** — Extract the new package into a fresh folder. Copy the previous **Data** folder beside the new launcher before first launch. Use the new **Engine** and launcher together. Keep your old copy until settings, saves and screenshots look right. Leave the previous Engine folder behind to exercise the build. If the exact Preview 4 engine is already present, the launcher can still use it.
+- **3.7 beta 7 or later** — Extract the new package into a fresh folder. Copy the previous **Data** folder beside the new launcher before first launch. Keep your old copy until settings, saves and screenshots look right. Leave the previous Engine folder behind to exercise the build. If the exact Preview 4 engine is already present, the launcher can still use it.
 - **3.7 betas 1–6** — If a previous AppData profile is detected, choose **Yes** to copy it. Keep the original game reachable for linked installs. **No** starts a new profile. **Cancel** exits. An existing Data folder takes priority.
 - **Earlier Play folders** — Back up Play and its SAVE folder. On a fresh setup, choose the prior Play folder as the game source. If offered, import the adjacent Preferences.json. Check your settings manually afterward. Keep a separate copy of old screenshots.
 
-Each installation has independent progress. Do not merge profiles. The update checker looks for compatible stable releases only. Use **Apply update** only for a release you trust, then reopen the launcher. A private preview will not appear in that feed.
+Each installation has independent progress. Do not merge profiles. The update checker looks for compatible stable releases only. Use **Apply update** only for a release you trust, then reopen the launcher. A prerelease will not appear in that feed.
 
 ## Back up, move or remove
 

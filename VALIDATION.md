@@ -1,11 +1,24 @@
-# 3.9 Preview 5 test record
+# 3.9.0 Beta 1 test record
+
+## Windows 11 field test
+
+The project owner reported that Preview 5 worked on their existing Windows 11 PC. The report did not identify which tools were already installed or whether the launcher reused a previous build. Beta 1 carries forward the same engine edits and build logic. The packaged Beta 1 executable has not been tested on Windows.
+
+## Beta 1 automated checks
+
+- Built the x64 launcher against .NET Framework 4.8 reference assemblies. Ran the seven-page interface twice under Mono with simulated input and synthetic saves. The screenshots in the README show this test environment.
+- Exercised migration, backup and restore, repair rollback, update validation and replacement, local build staging, engine activation and rejection of tampered files. The C++ display and input tests passed with bounds and undefined behavior checks.
+- The launcher extracted from the final ZIP downloaded both pinned archives and verified their hashes.
+- ClamAV 1.4.6 reported zero detections on the launcher ZIP and its four extracted files. The launcher is unsigned. Windows Defender results are still pending.
+
+## Preview 5 development checks
 
 - Verified the source and Python downloads through the compiled launcher’s network code with the environment trust store. The 258 extracted baseline files matched the recorded Git revision. Staged edits reproduced the renderer, input and game sources used for the clean build.
 - Built a Windows x86 engine from those sources with Clang and LLD on Linux, using Windows SDK and MSVC headers and libraries. A case-sensitive SDK include needed a matching filename alias on Linux. The linker layout check passed for 487 constants, 1,566 initialized globals and 3,031 zero-initialized globals. The Windows direct build plan enumerated 201 steps.
 - Ran local build tests with genuine source and Python archives. Modified input was rejected, the engine activation record was checked, invalid builds preserved the prior selection and a tampered output was rejected. The compiled engine was used only as a test fixture.
 - Ran the seven launcher pages under Mono with an empty app profile and synthetic saves. Tested Build & play availability without an engine, theme persistence, controller navigation, screenshots, save retention and settings across two launches.
 - ClamAV 1.4.6 reported zero detections on the Preview 5 launcher ZIP and its four files. This does not guarantee safety.
-- Still outstanding on Windows 11 are WinGet installation, embedded Python execution, the native MSVC build, first launch with real data, controller hardware, Windows Defender and live update replacement. This is an unsigned test build.
+- Independent Windows 11 checks still needed include WinGet installation, embedded Python execution, the native MSVC build, first launch with real data, controller hardware, Windows Defender and live update replacement. This is an unsigned test build.
 
 ## Private Preview 4 checks
 

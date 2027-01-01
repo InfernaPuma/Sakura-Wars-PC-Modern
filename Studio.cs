@@ -32,7 +32,7 @@ internal partial class Launcher {
     string shots {get{return Combine(store.Play,"shots");}}
     static Color C(string hex){return ColorTranslator.FromHtml("#"+hex);}
     void DrawLauncher(){
-        Text="Sakura Wars PC Modern 3.9.0 Preview 5";
+        Text="Sakura Wars PC Modern 3.9.0 Beta 1";
         Font=new Font("Segoe UI",10);
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
         ClientSize=new Size(864,552);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
@@ -61,7 +61,7 @@ internal partial class Launcher {
         time=Note(home,"",20,227,546,35,13);
         update=Btn(home,"Check for updates",20,290,216,CheckUpdates);
         Btn(home,"Read guide",246,290,146,()=>Process.Start(Combine(Application.StartupPath,"README.txt")));
-        Note(home,"3.9   /   PREVIEW 5",414,299,166,30);
+        Note(home,"3.9   /   BETA 1",414,299,166,30);
         Choice(display,0,"Window mode","mode","Window|Borderless fullscreen");
         Choice(display,1,"Scale","scale","auto|1|2|3|4|5|6|7|8");
         Choice(display,2,"Scaling","filter","Sharp integer|Fit screen|Smooth|Nearest pixel|Quarter steps");
