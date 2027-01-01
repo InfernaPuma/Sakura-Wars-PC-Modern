@@ -11,11 +11,11 @@
 
 ## Tools and runtime
 
-Windows supplies .NET Framework. The source build uses Mono, Python, Inkscape and ImageMagick. The optional legacy developer workflow references [Python](https://docs.python.org/3/license.html) and [Microsoft Build Tools](https://visualstudio.microsoft.com/license-terms/). The tools are not supplied in this source package.
+Windows supplies .NET Framework. The source build uses Mono, Python, Inkscape and ImageMagick. The first-run local build uses [Python](https://docs.python.org/3/license.html) and [Microsoft Build Tools](https://visualstudio.microsoft.com/license-terms/). These tools are separate downloads. Preview 5 retrieves the [pinned 3.3 baseline](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/tree/81b377687aad90662a46c2159af06ce22369cfae) and applies the included source edits locally. It adds verified local compilation, a progress display and per-user engine activation.
 
 ## PL_MPEG
 
-[Dominic Szablewski’s PL_MPEG](https://github.com/phoboslab/pl_mpeg) is used by the private engine for video playback. Its license notice follows.
+[Dominic Szablewski’s PL_MPEG](https://github.com/phoboslab/pl_mpeg) is used by the locally built engine for video playback. Its license notice follows.
 
 ```text
 MIT License

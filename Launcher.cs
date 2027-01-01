@@ -12,7 +12,7 @@ using Microsoft.Win32;
 using static System.IO.Path;
 
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly:System.Reflection.AssemblyVersion("3.9.0.4")]
+[assembly:System.Reflection.AssemblyVersion("3.9.0.5")]
 internal partial class Launcher:Form {
     static string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     static readonly string data=Combine(Application.StartupPath,"Data");
@@ -30,7 +30,7 @@ internal partial class Launcher:Form {
     Label status;
     Button setup,play,browse;
 
-    readonly bool developer=Environment.GetCommandLineArgs().Any(a=>a=="--developer");
+    Label buildState;
     readonly string bundled=Combine(Application.StartupPath,"Engine","ADVcore.exe");
     Label dataTitle,hint;
     bool independent,profileBlocked;
@@ -123,59 +123,72 @@ internal partial class Launcher:Form {
             Storage.Local(file);
         }else Storage.Engine(file);
     }
-    void BuildNow(){
+    void LaunchOrBuild(){
+        if(!independent){BuildNow(true);return;}
+        if(Directory.Exists(store.Play))StartGame();else Prepare();
+    }
+    void BuildNow(bool launch){
+        if(launch)OfferLegacySettings();
         string input=archive.Text;
-        if(!File.Exists(input))throw new IOException("Select "+LocalBuild.SourceName+" first.");
-        bool install;
-        try{install=LocalBuild.Compiler()=="";}catch(Exception){throw new IOException("Cannot check C++ tools. Check Visual Studio Installer.");}
-        string msg="Verify the source ZIP and compile a new engine on this PC? A temporary Python runtime comes from python.org if missing. The old engine and saves are kept.";
-        if(install)msg+="\r\n\r\nThe x86 C++ compiler is missing. Allow WinGet to start Microsoft Build Tools 2022 with Desktop development with C++? This can use several GB and request administrator approval. Review Microsoft's terms in setup.";
-        if(MessageBox.Show(this,msg,"Local engine build",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+        if(input!=""&&!File.Exists(input))throw new IOException("Choose the source ZIP again or use automatic download.");
+        bool install=LocalBuild.Compiler()=="";
+        string msg="Build the 3.9 engine on this PC? The launcher checks the source from GitHub and an isolated Python runtime from python.org against pinned SHA-256 hashes. Local verified archives work offline. Your saves stay in Data.";
+        if(install)msg+="\r\n\r\nNo compatible x86 compiler was detected. Allow WinGet to open Microsoft Build Tools 2022 setup? This installs system-wide tools, can use several GB and may require administrator approval. Review the terms in setup.";
+        else msg+="\r\n\r\nUses the installed x86 compiler and Windows SDK.";
+        if(launch)msg+=" The game will start after setup.";
+        if(MessageBox.Show(this,msg,"Build engine locally",MessageBoxButtons.YesNo,MessageBoxIcon.Question,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+        Navigate(tabs.Pages.IndexOf(buildTab));
         Job(()=>{
             var output=builder.Build(input,install,(n,message)=>Invoke((Action)(()=>{
                 progress.Value=n;status.Text=message;
             })));
-            Invoke((Action)(()=>{
-                engine.Text=output;compiled=true;
-            }));
-        },"Preparing a clean build…","Local build complete. Legacy engine selected. New effects and rebinding require the bundled engine.");
+            Invoke((Action)(()=>{engine.Text=output;compiled=true;}));
+        },"Preparing a clean build…","Build verified. Your engine is ready.",()=>{
+            Navigate(0);
+            if(launch)LaunchOrBuild();
+        });
     }
     void BuildControls(){
-        buildTab=Page("  Build  ");
-        Note(buildTab,"Legacy 3.6 developer build",18,13,510,28,12);
-        Note(buildTab,"Requires the separate 3.6.2 source archive. This builds the legacy engine only.",18,47,530,43);
-        archive=new TextBox{Bounds=new Rectangle(18,92,398,28),ReadOnly=true,AccessibleName="Source archive",
+        buildTab=Page("Engine");
+        buildState=Note(buildTab,"Local engine",18,14,544,36,13);
+        Note(buildTab,"Build once on this PC. Setup uses a verified GitHub snapshot, the 3.9 changes in this launcher and a temporary Python runtime.",18,55,544,58);
+        archive=new TextBox{Bounds=new Rectangle(18,128,393,28),ReadOnly=true,AccessibleName="Source archive",
             Text=LocalBuild.Suggested(LocalBuild.SourceName,store.Root)};
         buildTab.Controls.Add(archive);
-        Btn(buildTab,"Browse",428,86,122,()=>{
+        Btn(buildTab,"Browse",425,122,130,()=>{
             using(var dialog=new OpenFileDialog{Filter="Source archive|*.zip",RestoreDirectory=true}){
                 if(dialog.ShowDialog()==DialogResult.OK)archive.Text=dialog.FileName;
             }
         });
-        Note(buildTab,"Uses Microsoft C++ Build Tools and a Windows SDK. You can review installation prompts before continuing.",18,137,530,58);
-        Btn(buildTab,"Build locally",18,204,157,BuildNow,true);
-        Btn(buildTab,"Build log",185,204,123,()=>{
+        Btn(buildTab,"Auto download",18,174,170,()=>archive.Text="");
+        Note(buildTab,"Leave the path blank for GitHub.",200,182,353,39);
+        Note(buildTab,"Requires Microsoft C++ tools and a Windows SDK. Review installation prompts before continuing.",18,232,536,53);
+        Btn(buildTab,"Build locally",18,302,156,()=>BuildNow(false),true);
+        Btn(buildTab,"Build log",182,302,115,()=>{
             if(!File.Exists(builder.Log))throw new IOException("No build log yet.");
             Process.Start(new ProcessStartInfo(Combine(Environment.SystemDirectory,"notepad.exe"),"\""+builder.Log+"\""){UseShellExecute=false});
         });
-        previous=Btn(buildTab,"Use bundled engine",318,204,230,()=>{
+        previous=Btn(buildTab,"Use Preview 4 engine",305,302,250,()=>{
             Storage.Engine(bundled);builder.Previous();Locate();
         });
     }
     void Locate(){
         if(Directory.Exists(store.Play))source.Text=store.Play;
         else source.Text=Storage.DetectGame(Locations());
-        compiled=false;
-        engine.Text=bundled;
-        if(developer){
+        compiled=false;engine.Text="";
+        bool invalid=false;
+        try{
             string built=builder.Active();
             if(built!=""){Storage.Local(built);compiled=true;engine.Text=built;}
+        }catch(Exception ex) when(ex is System.Security.Cryptography.CryptographicException||ex is IOException||ex is UnauthorizedAccessException){
+            invalid=true;
         }
-        if(!compiled&&!File.Exists(bundled))throw new IOException("Engine/ADVcore.exe is missing. The source archive contains only launcher code and engine changes. See README.txt.");
-        if(!compiled&&(Storage.Hash(bundled)!=Storage.EngineId))throw new IOException("The bundled engine has changed. Reinstall or extract the entire package.");
+        if(!compiled&&File.Exists(bundled)&&Storage.Hash(bundled)==Storage.EngineId)engine.Text=bundled;
         UpdateState();
-        status.Text=play.Enabled?(compiled?"Legacy build selected. Effects and remapping require the bundled engine.":"Ready to play. Saves are backed up before launch."):
-            (Directory.Exists(store.Play)?"Restore a backup in Saves & shots.":source.Text==""?"Choose your Japanese PC game folder.":"Check the folder, then select Set up & play.");
+        if(!independent){
+            status.Text=invalid?"Previous build unavailable for this account. Rebuild locally.":source.Text==""?"Choose your game folder to begin.":"Ready for first-time setup.";
+        }else status.Text=play.Enabled?"Ready to play. Saves are backed up before launch.":
+            (Directory.Exists(store.Play)?"Restore a backup in Save manager.":"Choose your Japanese PC game folder.");
     }
     void ChooseData(){
         using(var d=new FolderBrowserDialog{ShowNewFolderButton=false,Description="Choose Sakura1 or a previous Play folder with MOVIE and SAVE."}){
@@ -212,15 +225,17 @@ internal partial class Launcher:Form {
         RefreshStats(ready);
         if(ready)source.Text=store.Play;
         independent=(compiled||engine.Text==bundled)&&File.Exists(engine.Text);
-        if(developer)previous.Enabled=File.Exists(Combine(store.Root,"local-build.dat"))&&File.Exists(bundled);
+        previous.Visible=compiled&&File.Exists(bundled);
+        buildState.Text=compiled?"Local engine ready":independent?"Verified Preview 4 engine":"First-time engine setup";
         bool hasData=source.Text.Length>0;
         bool hasSave=File.Exists(Combine(store.Save,"INDEX.DAT"));
         dataTitle.Text=ready?"Game data   /   Local copy":hasData?"Game data   /   Folder found":"Game data   /   Choose a folder";
         browse.Visible=!ready;source.Width=ready?browse.Right-source.Left:browse.Left-source.Left-10;
         hint.Text=ready?"Move the entire SakuraModern folder to take your saves, settings and screenshots with you.":"Allow 2 GiB free beside the launcher. Your original installation stays untouched.";
+        if(!independent)hint.Text="First run builds a local engine. The launcher will ask before downloading tools. Keep at least 4 GiB free plus space for Microsoft tools.";
         setup.Enabled=ready&&!busy;
-        play.Text=ready?"Play":"Set up && play";
-        play.Enabled=independent&&hasData&&(!ready||hasSave);
+        play.Text=!independent?"Build && play":ready?"Play":"Set up && play";
+        play.Enabled=hasData&&(!ready||hasSave);
         AcceptButton=tabs.SelectedTab==buildTab?null:play.Enabled?play:(!hasData?browse:null);
         copies.Items.Clear();
         foreach(var d in Directory.GetDirectories(store.Vault).OrderByDescending(x=>x))
@@ -236,9 +251,8 @@ internal partial class Launcher:Form {
         finally{busy=false;tabs.Enabled=true;try{UpdateState();}catch(Exception ex){success=false;Error(ex);}}
         if(success&&next!=null)try{next();}catch(Exception ex){Error(ex);}
     }
-    void Prepare(){
-        string path=source.Text,exe=engine.Text;
-        bool first=!Directory.Exists(store.Play);
+    void OfferLegacySettings(){
+        string path=source.Text;
         if(!Directory.Exists(store.Play)&&!File.Exists(profile)&&
            String.Equals(GetFileName(path),"Play",StringComparison.OrdinalIgnoreCase)){
             var preferences=Combine(GetDirectoryName(path),"Preferences.json");
@@ -246,6 +260,11 @@ internal partial class Launcher:Form {
                 "Previous settings found",MessageBoxButtons.YesNo,MessageBoxIcon.Question)==DialogResult.Yes)
                 LoadLegacy(preferences);
         }
+    }
+    void Prepare(){
+        string path=source.Text,exe=engine.Text;
+        bool first=!Directory.Exists(store.Play);
+        OfferLegacySettings();
         Job(()=>{
             if(exe.Length>0)VerifySelected(exe);
             Action<int,int> report=(i,n)=>Invoke((Action)(()=>{progress.Value=99*i/n;status.Text=String.Format("{0:N0} / {1:N0} files",i,n);}));
@@ -263,10 +282,8 @@ internal partial class Launcher:Form {
         if(Id("bold")>0)args+=" -font-bold";
         if(Id("edge")>0)args+=" -edge "+Id("edge");
         if(Id("filter")>2)args+=" -pixel-filter "+(Id("filter")-2);
-        if(!compiled){
-            args+=" -aspect "+Id("aspect")+" -effect "+Id("effect")+" -buttons "+String.Concat(Enumerable.Range(0,14).Select(i=>(char)(65+Id("button"+i))));
-            if(Id("aa")==1)args+=" -edge-aa";
-        }
+        args+=" -aspect "+Id("aspect")+" -effect "+Id("effect")+" -buttons "+String.Concat(Enumerable.Range(0,14).Select(i=>(char)(65+Id("button"+i))));
+        if(Id("aa")==1)args+=" -edge-aa";
         Job(()=>{
             VerifySelected(exe);store.CheckFolders();store.Backup();
             string file=Combine(store.Save,"port.ini");

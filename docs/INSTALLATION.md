@@ -2,31 +2,25 @@
 
 [Home](../README.md) · [Troubleshooting](TROUBLESHOOTING.md)
 
-## Choose your starting point
-
-| You have | Next step |
-| --- | --- |
-| Source ZIP or clone of this branch | Follow the [developer guide](../CONTRIBUTING.md). The compiled launcher alone cannot play the game. |
-| A working Preview 1–3 and the complete Preview 4 portable package | Follow [Upgrade](#upgrade). Both executables changed. |
-| A complete Preview 4 portable package | Follow [Portable setup](#portable-setup). |
-| The public v3.3.0 kit | Use its [original instructions](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/tree/v3.3.0). Keep it separate. |
-
-The Preview 4 player ZIP is a private test artifact. There is no public download for it on this branch. An original DVD executable cannot replace the matching engine.
-
 ## Portable setup
 
-1. Use a Windows 11 x64 PC and your own installed Japanese PC DVD edition. Allow at least 2 GiB free for the copy, plus space for saves and captures. Standard play uses .NET Framework 4.8 or later. No separate Python, Visual Studio or Locale Emulator setup is needed for the complete preview.
-2. Check the download against its matching checksum if one was provided. Extract the whole ZIP to a writable folder on a local fixed drive, such as `C:\Games\SakuraModern`. Avoid Program Files, network paths and linked directories.
-3. Confirm that `SakuraModern.exe` and `Engine\ADVcore.exe` are in the same installation tree. Open **SakuraModern.exe**.
-4. Check the detected path. If necessary, select **Browse** and choose the folder containing **MACRO**, **MOVIE**, **SAKURA1**, **SAKURA2**, **SAKURA3** and **SAVE**. Check for `SAVE\INDEX.DAT`. Select their parent, not the inner SAKURA1 folder.
-5. Choose **Set up & play**. Wait while the launcher verifies and copies 7,082 files. MOVIE is required. On your next launch choose **Play**.
-6. Confirm that you can load an existing save or save and reload a new game. Keep your original installation for repairs.
+1. Use the launcher ZIP for Windows 11 x64. Extract everything to a writable local folder such as `C:\Games\SakuraModern`. Allow 4 GiB for compilation and game data plus room for the Microsoft tools, screenshots and backups. Use a short path outside Program Files.
+2. Open **SakuraModern.exe**. If necessary use **Browse** to select the parent folder containing MACRO, MOVIE, SAKURA1, SAKURA2, SAKURA3 and SAVE/INDEX.DAT. The installed Japanese PC DVD data must include the movies.
+3. Choose **Build & play**. The launcher requests your approval before downloading the pinned source and temporary Python runtime. If it cannot find a compiler, WinGet can open Microsoft Build Tools 2022 setup. Review the installation and any Windows elevation request. Complete setup and restart if requested. If a component is missing, see [build help](TROUBLESHOOTING.md).
+4. Watch the build steps and then the 7,082-file verification. The launcher checks the output before saving it under Data/Builds. On subsequent launches choose **Play**.
+5. Confirm your saves load. Keep the original installation available for repair.
+
+**Engine → Build locally** builds without starting the game. **Build log** opens Data/Build.log. The folder contains private paths. Redact them before reporting an error. Activation uses Windows account protection. Moving the folder to another account or computer can require another build.
+
+### Offline setup
+
+Prepare Microsoft C++ x86 build tools and a Windows SDK first. Use the exact archive URLs, names and SHA-256 hashes in [README.txt](../README.txt). Put the two unchanged ZIP files beside the launcher. You can also use **Engine → Browse** for the pinned project ZIP. The source baseline is the published 3.3 commit. The launcher embeds the changes needed for Preview 5. Do not substitute the latest GitHub branch archive.
 
 ## Upgrade
 
 Close the game and both launchers. Back up your existing profile somewhere outside the app folder before starting.
 
-- **3.7 beta 7 or later** — Extract the new package into a fresh folder. Copy the previous **Data** folder beside the new launcher before first launch. Use the new **Engine** and launcher together. Keep your old copy until settings, saves and screenshots look right.
+- **3.7 beta 7 or later** — Extract the new package into a fresh folder. Copy the previous **Data** folder beside the new launcher before first launch. Use the new **Engine** and launcher together. Keep your old copy until settings, saves and screenshots look right. Leave the previous Engine folder behind to exercise the build. If the exact Preview 4 engine is already present, the launcher can still use it.
 - **3.7 betas 1–6** — If a previous AppData profile is detected, choose **Yes** to copy it. Keep the original game reachable for linked installs. **No** starts a new profile. **Cancel** exits. An existing Data folder takes priority.
 - **Earlier Play folders** — Back up Play and its SAVE folder. On a fresh setup, choose the prior Play folder as the game source. If offered, import the adjacent Preferences.json. Check your settings manually afterward. Keep a separate copy of old screenshots.
 

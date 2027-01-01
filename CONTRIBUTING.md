@@ -13,7 +13,7 @@ g++ -std=c++11 -Wall -Werror EngineChanges/test.cpp -o /tmp/modern-test
 /tmp/modern-test
 ```
 
-The default build runs synthetic storage and update tests, compiles the x64 launcher, checks emitted String.Split signatures and writes the launcher and notices under dist. No game input or engine is required to compile. Gameplay and the full GUI harness require a matching private engine. A source checkout cannot reproduce the player package by itself.
+The default build runs synthetic tests, compiles the x64 launcher, checks emitted String.Split signatures and creates a four-file launcher ZIP in dist. No private input is required. For additional tests set SAKURA_TEST_SOURCE and SAKURA_TEST_PYTHON to the exact archive paths from README.txt. Optionally set SAKURA_TEST_ENGINE to a locally compiled fixture to exercise activation and tampering checks. The fixture is never executed or included in the output.
 
 ## Source layout
 
@@ -23,15 +23,15 @@ The default build runs synthetic storage and update tests, compiles the x64 laun
 | Storage.cs, DataFolders.cs, Migration.cs, Portable.cs, Repair.cs | Asset inventory, profiles, saves and recovery |
 | Updates.cs, UpdatePanel.cs | Stable release selection, verification and replacement |
 | EngineChanges | C++ display and input changes, integration script and standalone tests |
-| LocalBuild.cs, BuildTests.cs | Optional legacy 3.6 developer workflow and fixture tests |
+| LocalBuild.cs, BuildTests.cs | First-run engine build and fixture tests |
 
-EngineChanges/apply.py expects a clean, separate private 3.6.2 source baseline. It edits that copy in place. Do not apply it to the old public tag. A rebuild can change the executable digest. Review the output and toolchain before accepting a new identity in Storage.cs and build.py. The legacy developer tab does not generate the 3.9 engine.
+The launcher retrieves the immutable commit named in LocalBuild.cs. It verifies the archive before extracting the Source subtree. EngineChanges/apply.py applies the indexed edits in edits.json to a disposable copy, checking each input and output hash. ModernDisplay.h and both patch files are embedded as resources. The local activation record is bound to these resources and the Windows account. Changes to the recipe can trigger a rebuild.
 
-Maintainers with the reviewed engine may set SAKURA_ENGINE to its local path and run `python3 build.py --private-package` for local testing. Do not upload dist, archives or game resources. The [redistribution decision](REDISTRIBUTION.md) applies.
+Keep the compiler output, tool downloads, game assets and Data out of Git. Do not publish a compiled engine. See [review](REDISTRIBUTION.md).
 
 ## Test and submit
 
-Use an empty disposable extraction for UpgradeTest.cs. Compile it against System.Drawing and System.Windows.Forms beside the launcher, pass the full launcher path and use a graphical desktop. It creates synthetic settings, saves, images and screenshots. Never run it inside a player profile. Test gameplay separately on Windows with a copy of Data.
+Use an empty disposable launcher extraction for UpgradeTest.cs. Compile it against System.Drawing and System.Windows.Forms beside the launcher, pass the full launcher path and use a graphical desktop. It creates synthetic settings, saves, images and screenshots. Never run it inside a player profile. Test gameplay separately on Windows with a copy of Data.
 
 Run `python3 verify_source.py` on a committed, clean source checkout. Check the [validation record](VALIDATION.md) and identify anything you could not test. Update docs and notices for changed behavior or upstream code. Keep the changes focused and retain attribution under [LICENSE](LICENSE).
 

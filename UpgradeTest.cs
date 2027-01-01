@@ -33,10 +33,13 @@ for(int i=0;i<2;i++){
  }
  if((bool)type.GetField("night",flags).GetValue(form)!=(i==0))throw new Exception("theme persistence");
 
+ var launch=(Button)type.GetField("play",flags).GetValue(form);
+ if(!File.Exists(Path.Combine(Application.StartupPath,"Engine","ADVcore.exe")) &&
+    (!launch.Enabled || launch.Text!="Build && play"))throw new Exception("Fresh setup unavailable");
  var go=type.GetMethod("Navigate",BindingFlags.Instance|BindingFlags.NonPublic);
  var pad=type.GetMethod("PadInput",BindingFlags.Instance|BindingFlags.NonPublic);
  var theme=form.Controls.OfType<Button>().Single(c=>c.Text.EndsWith("theme"));
- for(int page=0;page<6;page++){
+ for(int page=0;page<7;page++){
     go.Invoke(form,new object[]{page});
     Application.DoEvents();
     var sidebar=(Panel)type.GetField("side",flags).GetValue(form);
@@ -54,7 +57,7 @@ for(int i=0;i<2;i++){
         if(display.Controls.OfType<Button>().Any()||display.Controls.OfType<ComboBox>().Count()!=6)throw new Exception("Unexpected display controls");
         if(form.Controls.OfType<Panel>().Any(p=>p.Controls.OfType<PictureBox>().Any()))throw new Exception("Sidebar art still present");
     }
-    if(page>=4){
+    if(page==4||page==5){
         var box=(PictureBox)type.GetField(page==4?"thumb":"photo",flags).GetValue(form);
         if(box.Image==null)throw new Exception("missing preview");
     }
@@ -76,5 +79,5 @@ for(int i=0;i<2;i++){
  foreach(var item in fixture.Trim().Split('\n'))if(!File.ReadAllLines(profile).Contains(item))throw new Exception("lost setting "+item);
  if(File.ReadAllText(Path.Combine(root,"pre-beta4.txt"))!=fixture||File.ReadAllText(Path.Combine(save,"INDEX.DAT"))!="original"||File.ReadAllText(Path.Combine(save,"DATA01.SAV"))!="continue")throw new Exception("changed data");
 }
-Console.WriteLine("PASS two UI sessions, six pages, theme and simulated pad navigation, ten settings, pre-beta4.txt, SAVE/INDEX.DAT, DATA01.SAV");
+Console.WriteLine("PASS two UI sessions, seven pages, theme and simulated pad navigation, ten settings, pre-beta4.txt, SAVE/INDEX.DAT, DATA01.SAV");
 }}

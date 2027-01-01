@@ -11,11 +11,11 @@ using static System.IO.Path;
 
 public static class Updates {
     const string Repo="InfernaPuma/Sakura-Wars-PC-Modern";
-    internal static readonly string[] Files={"LICENSE","README.txt","CREDITS.md","Engine/ADVcore.exe","SakuraModern.exe"};
+    internal static readonly string[] Files={"LICENSE","README.txt","CREDITS.md","SakuraModern.exe"};
     public class Asset {public string name{get;set;} public string digest{get;set;} public string browser_download_url{get;set;} }
     public class Release {public string tag_name{get;set;}public bool draft{get;set;}public bool prerelease{get;set;} public Asset[] assets{get;set;}}
-    static void Fetch(string url,Stream dest,int limit){
-        // This is the launcher's only network operation. Checks and installs run serially.
+    internal static void Fetch(string url,Stream dest,int limit){
+        // Build downloads and update checks share one serialized network path.
         var prior=ServicePointManager.SecurityProtocol;
         try{
             ServicePointManager.SecurityProtocol=SecurityProtocolType.SystemDefault;
@@ -25,18 +25,18 @@ public static class Updates {
                 FetchOnce(url,dest,limit);
             }
         }catch(WebException ex) when(ex.Status==WebExceptionStatus.SecureChannelFailure || ex.Status==WebExceptionStatus.TrustFailure){
-            throw new IOException("Could not connect securely to GitHub. Check the Windows clock, Windows Update and your network or proxy. You can still play offline.",ex);
+            throw new IOException("Secure connection failed for "+new Uri(url).Host+". Check the Windows clock, Windows Update and your network or proxy. See README.txt for offline setup.",ex);
         }finally{ServicePointManager.SecurityProtocol=prior;}
     }
     static void FetchOnce(string url,Stream dest,int limit){
         var request=(HttpWebRequest)WebRequest.Create(url);
-        request.UserAgent="SakuraModern/3.9";request.Timeout=15000;request.ReadWriteTimeout=20000;
+        request.UserAgent="SakuraModern/3.9";request.Timeout=limit==16000000?90000:20000;request.ReadWriteTimeout=60000;
         using(var response=request.GetResponse()){
             if(response.ResponseUri.Scheme!="https")throw new IOException("HTTPS required.");
             using(var input=response.GetResponseStream()){
                 byte[] buffer=new byte[65536];int got;
                 while((got=input.Read(buffer,0,buffer.Length))!=0){
-                    limit-=got;if(limit<0)throw new IOException("Update too large.");
+                    limit-=got;if(limit<0)throw new IOException("Download exceeds the expected size.");
                     dest.Write(buffer,0,got);
                 }
             }
@@ -46,7 +46,7 @@ public static class Updates {
         if(r==null||r.draft||r.prerelease||r.assets==null||!Regex.IsMatch(r.tag_name??"",@"\Av\d+\.\d+\.\d+\z"))return null;
         Version version;
         if(!Version.TryParse(r.tag_name.Substring(1),out version)||version<new Version(3,9,0))return null;
-        string name="SakuraModern-"+r.tag_name.Substring(1)+"-Portable-x64.zip";
+        string name="SakuraModern-"+r.tag_name.Substring(1)+"-Launcher-x64.zip";
         return r.assets.FirstOrDefault(a=>a!=null&&a.name==name&&a.browser_download_url=="https://github.com/"+Repo+"/releases/download/"+r.tag_name+"/"+name&&Regex.IsMatch(a.digest??"",@"\Asha256:[0-9a-f]{64}\z"));
     }
     internal static Asset Check(){
@@ -65,10 +65,10 @@ public static class Updates {
         }finally{if(File.Exists(file))File.Delete(file);}
     }
     internal static void Apply(string file,string digest,string root){
-        Storage.Plain(root);Storage.Plain(Combine(root,"Engine"));
+        Storage.Plain(root);
         if("sha256:"+Storage.Hash(file)!=digest)throw new IOException("Update checksum mismatch.");
         string stage=Combine(root,"Update-"+Guid.NewGuid()),old=stage+".previous";
-        Directory.CreateDirectory(Combine(stage,"Engine"));
+        Directory.CreateDirectory(stage);
         try{
             using(var input=File.OpenRead(file))using(var zip=new ZipArchive(input,ZipArchiveMode.Read)){
                 if(zip.Entries.Count!=Files.Length)throw new IOException("Unexpected package layout.");
@@ -86,7 +86,7 @@ public static class Updates {
                     }
                 }
             }
-            Directory.CreateDirectory(Combine(old,"Engine"));
+            Directory.CreateDirectory(old);
             var moved=new Stack<string>();var installed=new Stack<string>();
             try{
                 foreach(string name in Files){

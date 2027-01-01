@@ -1,25 +1,48 @@
-SAKURA WARS PC MODERN   /   3.9.0 Preview 4   /   Windows x64
-Source checkouts omit the engine. See README.md for the developer guide.
-The steps below apply to a complete private portable build only.
+SAKURA WARS PC MODERN   /   3.9.0 Preview 5   /   Windows 11 x64
+Portable launcher with local compilation. The engine is built on your PC.
 
-UPGRADING FROM 3.7 BETA 7 OR A 3.9 PREVIEW
-Close the launcher and game. Back up the entire Data folder. Extract the ZIP
-to a temporary folder and copy the CONTENTS of SakuraModern over the existing
-portable folder, replacing the launcher, engine and documents together.
-The ZIP contains no Data folder. Keep Data beside SakuraModern.exe.
-You can instead copy Data into a clean extraction before opening it.
-Older AppData users can choose Yes at the import prompt. Imported profiles
-are independent. Keep the old copy until you have checked your saves.
+UPGRADING
+Close the game and launcher. Back up your Data folder separately. Extract the
+new ZIP to a fresh writable folder. Copy your existing Data folder beside
+SakuraModern.exe before opening it. Keep the old folder until you check saves.
+To test local compilation do not copy the old Engine folder. A verified
+Preview 4 engine is still recognized if present. No earlier version is needed.
 
 FIRST PLAY
-Extract the entire ZIP to a writable folder on a fixed drive outside Program
-Files. Open SakuraModern.exe. The launcher checks nearby folders, standard
-SEGA, Games and Program Files paths, and both Windows registry views.
-If needed, browse to the Japanese PC DVD installation or prior Play folder
-with MACRO, MOVIE, SAKURA1, SAKURA2, SAKURA3 and SAVE/INDEX.DAT.
-Allow 2 GiB free plus space for screenshots and backups. Choose Set up & play.
-The 7,082 game files must match the supported release, including MOVIE.
-No earlier launcher, Python, Visual Studio or Locale Emulator is needed.
+1. Extract the whole ZIP outside Program Files, for example C:\Games\SakuraModern.
+   Allow 4 GiB free for the build and game copy plus space for Microsoft tools,
+   screenshots and backups. Use a local fixed drive and a short path.
+2. Open SakuraModern.exe. Check the detected game folder. If needed use Browse
+   and select the installed Japanese PC DVD directory containing MACRO, MOVIE,
+   SAKURA1, SAKURA2, SAKURA3 and SAVE/INDEX.DAT.
+3. Select Build & play. Review the prompts. The launcher requests a pinned
+   source ZIP from GitHub and temporary Python from python.org. It applies
+   the 3.9 changes locally. No installed Python or Ninja is required.
+4. The build requires MSVC x86 C++ tools and a Windows SDK. If the compiler
+   is missing, the launcher can start Microsoft Build Tools 2022 installation
+   through WinGet with your approval. The IDE is optional. The tools install
+   system-wide, may need administrator approval and remain after app removal.
+   If prompted to restart, finish setup and open the launcher again.
+5. Wait for compilation, engine validation and game setup. The game data check
+   expects 7,082 files including MOVIE. Next time use Play. The engine stays
+   in Data/Builds under a verified build ID. Its activation is tied to your
+   Windows account. Rebuild if you change PCs, accounts or engine revisions.
+
+BUILD HELP
+Engine > Build locally builds without starting the game. Engine > Build log
+opens Data/Build.log. If WinGet fails or the SDK is missing, use Visual Studio
+Installer > Modify > Desktop development with C++ and include MSVC v143 x86/x64
+plus a Windows 10 or 11 SDK. Reopen the launcher and retry.
+For offline builds install the tools first. Place both unmodified downloads
+beside the launcher using the names below, or use Engine > Browse to choose
+the pinned source ZIP. A file with the wrong hash is rejected.
+SakuraModern-3.3.0-Source.zip
+https://codeload.github.com/InfernaPuma/Sakura-Wars-PC-Modern/zip/81b377687aad90662a46c2159af06ce22369cfae
+SHA256 8f416d018c1a600b51c4a9efcdf89c51b8357ecdb16c4c6ae02180e335949dd7
+python-3.13.17-embed-amd64.zip
+https://www.python.org/ftp/python/3.13.17/python-3.13.17-embed-amd64.zip
+SHA256 9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38
+Do not share compiled engines, game files, saves or unredacted build logs.
 
 CONTROLS
 LB/RB changes pages. D-pad or left stick up/down moves focus, left/right
@@ -60,8 +83,8 @@ Back up Data independently before deleting this portable folder.
 
 UPDATES
 Check for updates contacts GitHub on request. Apply update installs a
-compatible stable portable package and keeps the old program files in
+compatible stable launcher package and keeps the old program files in
 Update-*.previous. Reopen the launcher. If Windows locks the executable,
 close it and use the manual upgrade steps above. Only use trusted packages.
 Keep security software on. This preview is unsigned and has not been
-verified on a clean Windows 11 system. Do not redistribute this test build.
+verified on a clean Windows 11 system. See CREDITS.md.

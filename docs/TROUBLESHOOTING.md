@@ -6,7 +6,15 @@
 
 ### No launcher or engine in the ZIP
 
-If you see .cs files and build.py, you have a source snapshot. The public archive omits the compiled engine. The launcher verifies the specific preview engine before play. Neither the DVD executable nor an older build will pass.
+If you see .cs files and build.py, you have developer sources. The launcher ZIP includes SakuraModern.exe and three documents. **Build & play** generates the engine. Never substitute the DVD program.
+
+### Build tools or SDK missing
+
+Use Visual Studio Installer → Modify → Desktop development with C++ and select MSVC v143 x86/x64 tools and a Windows 10 or 11 SDK. A full IDE is optional. If WinGet is missing, use Microsoft’s [C++ Build Tools](https://visualstudio.microsoft.com/visual-cpp-build-tools/). Finish any pending restart and retry **Engine → Build locally**.
+
+### Build or download failed
+
+Read the final lines under Engine → Build log. Check free space, a short writable path and internet access. For checksum failures remove stale archives from the launcher folder, Data and Downloads, then choose Auto download. If repeated checks fail, report the version and failure. Never disable verification. See [offline setup](INSTALLATION.md#offline-setup). If the local engine changes or your Windows profile changes, rebuild from the Engine page. Keep your saves.
 
 ### The DVD check appears, or the game asks for administrator rights
 
@@ -44,7 +52,7 @@ Close both processes and preserve Data and any recovery folders. Repair verifies
 
 ### No compatible stable release found
 
-This is expected if only previews or source releases are available. A matching portable ZIP with a GitHub SHA-256 digest is required.
+This is expected if only previews or source releases are available. A matching launcher ZIP with a GitHub SHA-256 digest is required.
 
 ### SSL/TLS or certificate error
 

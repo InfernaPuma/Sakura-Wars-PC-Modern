@@ -7,7 +7,7 @@ root = Path(__file__).resolve().parent
 names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
 files = {root / n for n in names if n}
 allowed = {".cs", ".cpp", ".h", ".py", ".md", ".yml", ".txt"}
-images = {"docs/images/" + n + ".png" for n in ("dialogue", "display", "controller")}
+images = {"docs/images/" + n + ".png" for n in ("dialogue", "display", "controller", "engine")}
 errors = []
 for p in sorted(files):
     name = p.relative_to(root).as_posix()
@@ -18,7 +18,7 @@ for p in sorted(files):
         if not p.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
             errors.append("Bad image " + name)
         continue
-    if p.suffix not in allowed and name not in {"LICENSE", "SHA256SUMS", ".gitattributes", ".gitignore"}:
+    if p.suffix not in allowed and name not in {"EngineChanges/edits.json", "LICENSE", "SHA256SUMS", ".gitattributes", ".gitignore"}:
         errors.append("Unexpected file " + name)
     if any(part.lower() in {"data","engine","save","play","shots","backups","build","dist","movie","macro","source","sakura1","sakura2","sakura3"} for part in p.relative_to(root).parts[:-1]):
         errors.append("Private or obsolete directory " + name)

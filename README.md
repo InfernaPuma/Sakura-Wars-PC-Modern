@@ -2,11 +2,21 @@
 
 Play the Japanese PC DVD edition of *Sakura Wars* on Windows 11 with a resizable window, adjustable dialogue text and controller support. PC Modern keeps a separate copy of your game data, so you can experiment with display settings without changing the original installation.
 
-**3.9 Preview 4 · Windows x64 · Source update**
+**3.9 Preview 5 · Windows x64 · Local build**
 
 [Installation](docs/INSTALLATION.md) · [Troubleshooting](docs/TROUBLESHOOTING.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-> **What can I download?** This branch contains the launcher source, engine changes and tests. It does not include a playable engine or game files. GitHub’s **Download ZIP** gives you source code. If you already have the matching private preview, follow the [portable setup guide](docs/INSTALLATION.md#portable-setup). For the earlier public source kit see [v3.3.0](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/tree/v3.3.0). That version uses a different build process.
+## First launch
+
+1. Extract **SakuraModern-3.9.0-preview.5-Launcher-x64.zip** into a writable folder. GitHub’s **Code → Download ZIP** contains developer sources. If you have a source checkout, see [building the launcher](CONTRIBUTING.md).
+2. Open **SakuraModern.exe**. Select your installed Japanese PC DVD folder if it was not detected.
+3. Choose **Build & play**. The launcher downloads verified source and an isolated Python runtime, applies the current changes, then compiles and checks the engine. A working configuration offers **Play** on subsequent launches.
+
+The first build requires Microsoft C++ Build Tools with x86 support and a Windows SDK. If no compiler is detected, you can approve a WinGet installation. These tools remain installed on the PC. The launcher package contains no compiled game engine, original assets or Python runtime.
+
+![Local engine setup with optional source selection and build log](docs/images/engine.png)
+
+**Preview status** — The Windows compiler installation and first game launch still need native Windows 11 testing. Back up your Data folder before trying this preview. See the [test record](VALIDATION.md).
 
 ## Make the picture fit
 

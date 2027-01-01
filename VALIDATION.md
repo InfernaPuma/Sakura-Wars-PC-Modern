@@ -1,8 +1,11 @@
-# 3.9 Preview 4 test record
+# 3.9 Preview 5 test record
 
-## Source update
-
-The cleaned source build passed local launcher compilation, synthetic storage and updater tests, the C++ filter test and two simulated GUI sessions under Mono using a separate matching engine. The source snapshot contains no executable. The results below describe the original Preview 4 player package.
+- Verified the source and Python downloads through the compiled launcher’s network code with the environment trust store. The 258 extracted baseline files matched the recorded Git revision. Staged edits reproduced the renderer, input and game sources used for the clean build.
+- Built a Windows x86 engine from those sources with Clang and LLD on Linux, using Windows SDK and MSVC headers and libraries. A case-sensitive SDK include needed a matching filename alias on Linux. The linker layout check passed for 487 constants, 1,566 initialized globals and 3,031 zero-initialized globals. The Windows direct build plan enumerated 201 steps.
+- Ran local build tests with genuine source and Python archives. Modified input was rejected, the engine activation record was checked, invalid builds preserved the prior selection and a tampered output was rejected. The compiled engine was used only as a test fixture.
+- Ran the seven launcher pages under Mono with an empty app profile and synthetic saves. Tested Build & play availability without an engine, theme persistence, controller navigation, screenshots, save retention and settings across two launches.
+- ClamAV 1.4.6 reported zero detections on the Preview 5 launcher ZIP and its four files. This does not guarantee safety.
+- Still outstanding on Windows 11 are WinGet installation, embedded Python execution, the native MSVC build, first launch with real data, controller hardware, Windows Defender and live update replacement. This is an unsigned test build.
 
 ## Private Preview 4 checks
 

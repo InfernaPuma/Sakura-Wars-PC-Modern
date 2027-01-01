@@ -11,16 +11,34 @@ using static System.IO.Path;
 
 // This driver runs only the reviewed, byte-identical source archive's build scripts.
 internal sealed class LocalBuild {
-    internal const string SourceName="SakuraModern-3.6.2-Source.zip";
-    internal const string SourceHash="25d9630d7f0880cc986b2b4321b047b26d5b777197ab7bda1a11c25ec092f7ad";
+    internal const string SourceName="SakuraModern-3.3.0-Source.zip";
+    internal const string SourceHash="8f416d018c1a600b51c4a9efcdf89c51b8357ecdb16c4c6ae02180e335949dd7";
+    internal const string Commit="81b377687aad90662a46c2159af06ce22369cfae";
+    internal const string SourceUrl="https://codeload.github.com/InfernaPuma/Sakura-Wars-PC-Modern/zip/"+Commit;
     internal const string PythonName="python-3.13.17-embed-amd64.zip";
     internal const string PythonHash="9e35319bffedab8b36ad44d8f377cb4f1733bcec257a0b6d04d94f01486ddb38";
-    const string Url="https://www.python.org/ftp/python/3.13.17/"+PythonName;
+    internal const string Url="https://www.python.org/ftp/python/3.13.17/"+PythonName;
     readonly string root;
     internal LocalBuild(string dir){root=dir;}
     internal string Log {get{return Combine(root,"Build.log");}}
-    internal string Cache {get{return Combine(root,PythonName);}}
-    string Receipt {get{return Combine(root,"local-build.dat");}}
+    static readonly string[] Edits={"apply.py","edits.json","ModernDisplay.h"};
+    static byte[] Resource(string name){
+        using(var src=typeof(LocalBuild).Assembly.GetManifestResourceStream("Modern."+name))
+        using(var dst=new MemoryStream()){
+            if(src==null)throw new IOException("Launcher is missing "+name);
+            src.CopyTo(dst);return dst.ToArray();
+        }
+    }
+    static readonly byte[] Recipe=Encoding.ASCII.GetBytes(SourceHash+String.Concat(Edits.Select(n=>Sum(Resource(n)))));
+    internal static byte[] Download(string url,string hash){
+        using(var output=new MemoryStream()){
+            Updates.Fetch(url,output,16000000);
+            byte[] bytes=output.ToArray();
+            if(Sum(bytes)!=hash)throw new IOException("Build input checksum mismatch. No downloaded code was run. See README.txt.");
+            return bytes;
+        }
+    }
+    string Receipt {get{return Combine(root,"local-39.dat");}}
     internal string Products {get{return Combine(root,"Builds");}}
     internal static string Downloads {get{return Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Downloads");}}
     internal static string Suggested(string name,string root){
@@ -56,7 +74,8 @@ internal sealed class LocalBuild {
     }
     internal static void Stage(string work,byte[] source,byte[] python){
         if(Sum(source)!=SourceHash||Sum(python)!=PythonHash)throw new IOException("Unexpected build input.");
-        Extract(source,Combine(work,"src"),"SakuraModern-3.6.2/Source/");
+        Extract(source,Combine(work,"src"),"Sakura-Wars-PC-Modern-"+Commit+"/Source/");
+        foreach(var name in Edits)File.WriteAllBytes(Combine(work,"src","tools",name),Resource(name));
         Extract(python,Combine(work,"py"),"");
         File.WriteAllText(Combine(work,"py","python313._pth"),"python313.zip\r\n.\r\n..\\src\\tools\r\n",Encoding.ASCII);
         if(Directory.Exists(Combine(work,"src","build"))||Directory.GetFiles(work,"ADVcore.exe",SearchOption.AllDirectories).Length!=0)
@@ -75,7 +94,7 @@ internal sealed class LocalBuild {
     internal static string Compiler(){return Discover("-requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64");}
     internal static void InstallTools(){
         string winget=Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Microsoft","WindowsApps","winget.exe");
-        if(!File.Exists(winget))throw new IOException("Windows Package Manager is unavailable. Install App Installer or use Microsoft's Build Tools installer. See Help.");
+        if(!File.Exists(winget))throw new IOException("Windows Package Manager is unavailable. Install App Installer or use Microsoft's Build Tools installer. See README.txt.");
         var info=new ProcessStartInfo(winget,"install --exact --id Microsoft.VisualStudio.2022.BuildTools --source winget --interactive --override \"--wait --norestart --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended\""){
             UseShellExecute=false,WorkingDirectory=Environment.SystemDirectory,CreateNoWindow=false};
         using(var p=Process.Start(info)){
@@ -112,14 +131,15 @@ internal sealed class LocalBuild {
            BitConverter.ToUInt16(b,i+24)!=267||BitConverter.ToUInt16(b,i+92)!=2)
             throw new IOException("Expected an x86 Windows GUI executable.");
         string a=Encoding.Unicode.GetString(b),c=Encoding.Unicode.GetString(b,1,b.Length-1);
-        foreach(string opt in new[]{"-dir","-fullscreen","-dialogue-style","-font-choice","-font-bold","-edge","-pixel-filter"}){
+        foreach(string opt in new[]{"-dir","-fullscreen","-dialogue-style","-font-choice","-font-bold","-edge","-pixel-filter","-aspect","-effect","-edge-aa","-buttons"}){
             if(!a.Contains(opt+"\0")&&!c.Contains(opt+"\0"))throw new IOException("Output lacks "+opt);
         }
     }
     internal string Active(){
         if(!File.Exists(Receipt))return "";
+        if(new FileInfo(Receipt).Length>65536)throw new IOException("Invalid build record length.");
         Storage.Plain(Receipt);
-        string id=Encoding.ASCII.GetString(ProtectedData.Unprotect(File.ReadAllBytes(Receipt),Encoding.ASCII.GetBytes(SourceHash),DataProtectionScope.CurrentUser));
+        string id=Encoding.ASCII.GetString(ProtectedData.Unprotect(File.ReadAllBytes(Receipt),Recipe,DataProtectionScope.CurrentUser));
         if(!Regex.IsMatch(id,@"\A[a-f0-9]{64}\z"))throw new IOException("Invalid local build record.");
         string path=Combine(Products,id,"ADVcore.exe");
         Storage.Plain(Products);Storage.Plain(GetDirectoryName(path));
@@ -134,39 +154,40 @@ internal sealed class LocalBuild {
         string id=Sum(exe),dir=Combine(Products,id),path=Combine(dir,"ADVcore.exe");
         Directory.CreateDirectory(Products);Storage.Plain(Products);
         Directory.CreateDirectory(dir);Storage.Plain(dir);
+        if(File.Exists(path)&&Storage.Hash(path)!=id){
+            Storage.Plain(path);
+            File.Move(path,path+"."+Guid.NewGuid().ToString("N")+".invalid");
+        }
         if(!File.Exists(path))Storage.Write(path,exe);
         if(Storage.Hash(path)!=id)throw new IOException("Stored engine failed verification.");
-        var record=ProtectedData.Protect(Encoding.ASCII.GetBytes(id),Encoding.ASCII.GetBytes(SourceHash),DataProtectionScope.CurrentUser);
+        var record=ProtectedData.Protect(Encoding.ASCII.GetBytes(id),Recipe,DataProtectionScope.CurrentUser);
         Storage.Write(Receipt,record);
         return path;
     }
     internal string Build(string archive,bool install,Action<int,string> report){
-        Storage.Local(archive);Storage.Plain(root);
+        Storage.Local(root);
         string work=Combine(root,"job-"+Guid.NewGuid().ToString("N").Substring(0,10));
         if(File.Exists(Log))Storage.Plain(Log);
         using(var log=new StreamWriter(Log,false,Encoding.UTF8){AutoFlush=true}){
             try{
-                report(1,"Checking source archive…");
-                var source=Read(archive,SourceHash);
+                if(new DriveInfo(GetPathRoot(root)).AvailableFreeSpace<2L*1024*1024*1024)throw new IOException("Allow 2 GiB for the build.");
+                report(1,archive==""?"Downloading verified source from GitHub…":"Verifying source archive…");
+                if(archive!="")Storage.Local(archive);
+                byte[] source=archive==""?Download(SourceUrl,SourceHash):Read(archive,SourceHash);
                 log.WriteLine("Source SHA-256 "+SourceHash);
                 string vs=Compiler();
                 if(vs==""&&install){report(2,"Complete Microsoft setup, then return here.");InstallTools();vs=Compiler();}
                 if(vs=="")throw new IOException("No C++ x86 compiler found. Install Build Tools and a Windows SDK. Restart if requested.");
                 log.WriteLine("MSVC installation "+vs);
-                if(new DriveInfo(GetPathRoot(root)).AvailableFreeSpace<2L*1024*1024*1024)throw new IOException("Allow 2 GiB for the build.");
                 report(4,"Checking the temporary Python runtime…");
                 string py=Suggested(PythonName,root);
-                if(py==""){
-                    report(5,"Downloading Python from python.org…");
-                    using(var web=new WebClient()){
-                        byte[] bytes=web.DownloadData(Url);
-                        if(Sum(bytes)!=PythonHash)throw new IOException("Python download failed verification.");
-                        Storage.Write(Cache,bytes);py=Cache;
-                    }
-                }
-                Storage.Local(py);
+                if(py!="")Storage.Local(py);
+                else report(5,"Downloading isolated Python from python.org…");
+                byte[] runtime=py==""?Download(Url,PythonHash):Read(py,PythonHash);
                 Directory.CreateDirectory(work);
-                Stage(work,source,Read(py,PythonHash));
+                Stage(work,source,runtime);
+                report(7,"Applying 3.9 graphics, text and input changes…");
+                Run(work,"tools/apply.py .",log.WriteLine);
                 report(8,"Configuring the x86 compiler and Windows SDK…");
                 Action<string> line=s=>{
                     log.WriteLine(s);

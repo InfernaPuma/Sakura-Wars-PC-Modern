@@ -1,0 +1,402 @@
+{
+  "port/DialogueStyle.h": [
+    "c20e9ca463f682b73111e5302096bc5bf652016cb188f89420adb8152d95708a",
+    "b151e9f9ca960fe96a58b5cb4343fe96901049892f5b8d6cddb75b1453145eda",
+    [
+      [
+        8,
+        8,
+        [
+          "extern int sakuraFace, sakuraBold, sakuraFilter;\n",
+          "// Marker bits belong only to the two dialogue call sites. Strip before GDI.\n",
+          "inline unsigned SakuraEdge(unsigned color,int radius){\n",
+          "    return (color & 0xffffffu) | ((unsigned(radius) | 0xa0u) << 24);\n",
+          "}\n"
+        ]
+      ]
+    ]
+  ],
+  "port/SpriteText.h": [
+    "a45a384fef820ede68fe46ac3e1ce430cda9c2014366ad7409c3d40087eaf31a",
+    "4bd8bc0e5307eece40fbfb06d85296594b8260a81db1b50586bbc7059df02787",
+    [
+      [
+        10,
+        11,
+        [
+          "    const unsigned radius=(shadow>>24)^0xa0;\n"
+        ]
+      ],
+      [
+        12,
+        13,
+        [
+          "    if(radius==1 || radius==2) {\n",
+          "        // Repaint the same cell in the colour key first. A space must also\n",
+          "        // erase an old glyph. Let the CP932 wrapper size the cell as usual.\n",
+          "        SetBkMode(dc, OPAQUE);\n",
+          "        SetTextColor(dc, cyanKey);\n",
+          "        TabbedTextOut(dc, x, y, text, bytes, 0, 0, 0);\n",
+          "        SetBkMode(dc, TRANSPARENT);\n",
+          "        SetTextColor(dc, shadow & 0xffffffu);\n",
+          "        const int r=(int)radius;\n",
+          "        for(int dy=-r;dy<=r;++dy) {\n",
+          "            for(int dx=-r;dx<=r;++dx) {\n",
+          "                if((dx || dy) && dx*dx+dy*dy<=r*r+1)\n",
+          "                    TabbedTextOut(dc,x+dx,y+dy,text,bytes,0,0,0);\n",
+          "            }\n",
+          "        }\n",
+          "    } else {\n",
+          "        SetTextColor(dc, shadow & 0xffffffu);\n",
+          "        TabbedTextOut(dc, x + 1, y + 1, text, bytes, 0, 0, 0);\n",
+          "    }\n"
+        ]
+      ]
+    ]
+  ],
+  "port/ddraw.cpp": [
+    "aa03739ec332b2c664587f5dbc43e408cd4641a24b7d8c01ebc89caa4a299eb4",
+    "f14c33e1b62f5d5254f29f61bdf7c4a5fa6fa56c3d2664f1eab917d33c1960a2",
+    [
+      [
+        0,
+        0,
+        [
+          "#include \"ModernDisplay.h\"\n"
+        ]
+      ],
+      [
+        20,
+        20,
+        [
+          "#include \"DialogueStyle.h\"\n"
+        ]
+      ],
+      [
+        66,
+        73,
+        [
+          "    int w,h;\n",
+          "    Modern::fit(cw,ch,modernAspect,g_port.integer!=0,sakuraFilter==2,w,h);\n"
+        ]
+      ],
+      [
+        365,
+        365,
+        [
+          "    if (modernAspect==4 || modernAspect==5) {\n",
+          "        RECT client;\n",
+          "        GetClientRect(s_window,&client);\n",
+          "        RECT bands[4]={{0,0,r.left,client.bottom},{r.right,0,client.right,client.bottom},\n",
+          "                       {r.left,0,r.right,r.top},{r.left,r.bottom,r.right,client.bottom}};\n",
+          "        for(int band=0;band<4;band++){\n",
+          "            RECT area=bands[band];\n",
+          "            if(area.right<=area.left || area.bottom<=area.top)continue;\n",
+          "            unsigned colors[512];\n",
+          "            Modern::ambient((const Modern::Pixel*)s_primary->bits,colors,band);\n",
+          "            BITMAPINFO backdrop={};\n",
+          "            auto& header=backdrop.bmiHeader;\n",
+          "            header.biSize=sizeof(header);header.biPlanes=1;header.biBitCount=32;\n",
+          "            header.biWidth=band<2?16:32;header.biHeight=band<2?-32:-16;\n",
+          "            SetStretchBltMode(dc,HALFTONE);\n",
+          "            SetBrushOrgEx(dc,0,0,0);\n",
+          "            StretchDIBits(dc,area.left,area.top,area.right-area.left,area.bottom-area.top,\n",
+          "                0,0,header.biWidth,-header.biHeight,colors,&backdrop,DIB_RGB_COLORS,SRCCOPY);\n",
+          "        }\n",
+          "    }\n",
+          "    if (modernAA || modernEffect) {\n",
+          "        static Modern::Pixel pixels[4*GAME_WIDTH*GAME_HEIGHT];\n",
+          "        Modern::render((const Modern::Pixel*)s_primary->bits,pixels,GAME_WIDTH,GAME_HEIGHT,modernAA!=0,modernEffect);\n",
+          "        info=BitmapInfo(2*GAME_WIDTH,2*GAME_HEIGHT);\n",
+          "        bool exact=w%(2*GAME_WIDTH)==0 && h%(2*GAME_HEIGHT)==0;\n",
+          "        SetStretchBltMode(dc,exact || sakuraFilter==1 ? COLORONCOLOR : HALFTONE);\n",
+          "        SetBrushOrgEx(dc,0,0,0);\n",
+          "        StretchDIBits(dc,r.left,r.top,w,h,0,0,2*GAME_WIDTH,2*GAME_HEIGHT,pixels,(BITMAPINFO*)&info,DIB_RGB_COLORS,SRCCOPY);\n",
+          "    } else\n"
+        ]
+      ],
+      [
+        370,
+        371,
+        [
+          "        SetStretchBltMode(dc, sakuraFilter==1 ? COLORONCOLOR : (g_port.smooth || !whole ? HALFTONE : COLORONCOLOR));\n"
+        ]
+      ],
+      [
+        440,
+        441,
+        [
+          "    RedrawWindow(s_window, 0, 0, RDW_INVALIDATE | RDW_ERASE | RDW_UPDATENOW);\n"
+        ]
+      ],
+      [
+        491,
+        491,
+        [
+          "        if(wparam==VK_F9){\n",
+          "            if(message==WM_KEYDOWN && !(lparam & (1<<30))){\n",
+          "                static int initial=modernAspect;\n",
+          "                static int index=0;\n",
+          "                int choices[]={initial,4,5,3};\n",
+          "                int last=modernAspect;\n",
+          "                do {index=(index+1)%4;modernAspect=choices[index];} while(modernAspect==last);\n",
+          "                InvalidateRect(window,0,TRUE);\n",
+          "            }\n",
+          "            return 0;\n",
+          "        }\n"
+        ]
+      ],
+      [
+        513,
+        514,
+        [
+          "        if ((message == WM_KEYDOWN && wparam == VK_F10) || (message == WM_SYSKEYDOWN && (wparam==VK_F10 || (wparam == VK_RETURN && (lparam & (1 << 29)))))) {\n"
+        ]
+      ]
+    ]
+  ],
+  "port/dinput.cpp": [
+    "58160effe9a621d849c690d48c9735c6783e43dd608d1e168fa0a0070c1caba1",
+    "8aba67e6fd867d3d06f875dcc07bf2f58ea4b4a35df2733ac6b96f134e49510e",
+    [
+      [
+        0,
+        0,
+        [
+          "#include \"ModernDisplay.h\"\n"
+        ]
+      ],
+      [
+        210,
+        210,
+        [
+          "    unsigned char buttons[14]={};\n",
+          "    memcpy(buttons,state->rgbButtons,10);\n",
+          "    buttons[10]=(up||state->lY<0x4000)?128:0;\n",
+          "    buttons[11]=(down||state->lY>=0xc000)?128:0;\n",
+          "    buttons[12]=(left||state->lX<0x4000)?128:0;\n",
+          "    buttons[13]=(right||state->lX>=0xc000)?128:0;\n",
+          "    Modern::mapButtons(buttons,modernMap);\n",
+          "    memcpy(state->rgbButtons,buttons,10);\n",
+          "    if(modernMap[10]!=10||modernMap[11]!=11||modernMap[12]!=12||modernMap[13]!=13){\n",
+          "        state->lX=state->lY=0x7fff;\n",
+          "        up=buttons[10]!=0;down=buttons[11]!=0;left=buttons[12]!=0;right=buttons[13]!=0;\n",
+          "    }\n"
+        ]
+      ]
+    ]
+  ],
+  "port/main.cpp": [
+    "a5b42de398aa0cfb516adf912661f2e0f575a2e0eee9a97ab0a1441928868931",
+    "5d79187bd0abc188de3fe9691d09e8b0c18244a04d015eb047991644f7b8c336",
+    [
+      [
+        0,
+        0,
+        [
+          "#include \"ModernDisplay.h\"\n"
+        ]
+      ],
+      [
+        33,
+        33,
+        [
+          "int modernAspect=0, modernAA=0, modernEffect=0, modernMap[14]={0,1,2,3,4,5,6,7,8,9,10,11,12,13};\n",
+          "int sakuraFace=0, sakuraBold=0, sakuraFilter=0;\n"
+        ]
+      ],
+      [
+        71,
+        71,
+        [
+          "        else if (!wcscmp(args[i], L\"-aspect\") && i+1<count) modernAspect=_wtoi(args[++i]);\n",
+          "        else if (!wcscmp(args[i], L\"-effect\") && i+1<count) modernEffect=_wtoi(args[++i]);\n",
+          "        else if (!wcscmp(args[i], L\"-edge-aa\")) modernAA=1;\n",
+          "        else if (!wcscmp(args[i], L\"-buttons\") && i+1<count) {\n",
+          "            const wchar_t* map=args[++i];\n",
+          "            if (wcslen(map)==14) for(int j=0;j<14;j++) modernMap[j]=map[j]-L'A';\n",
+          "        }\n"
+        ]
+      ],
+      [
+        76,
+        76,
+        [
+          "        else if (!wcscmp(args[i], L\"-font-choice\") && i+1 < count) sakuraFace=_wtoi(args[++i]);\n",
+          "        else if (!wcscmp(args[i], L\"-font-bold\")) sakuraBold=1;\n",
+          "        else if (!wcscmp(args[i], L\"-pixel-filter\") && i+1 < count) sakuraFilter=_wtoi(args[++i]);\n",
+          "        else if (!wcscmp(args[i], L\"-edge\") && i+1 < count) {\n",
+          "            int option=_wtoi(args[++i]);\n",
+          "            if(option==1) sakuraDialogue.shadow=0xffff00;\n",
+          "            if(option>=2 && option<=5) {\n",
+          "                bool dark=option>=4;\n",
+          "                sakuraDialogue.ink=dark?0xffffff:0;\n",
+          "                sakuraDialogue.shadow=SakuraEdge(dark?0:0xffffff,1+(option&1));\n",
+          "            }\n",
+          "        }\n"
+        ]
+      ]
+    ]
+  ],
+  "port/win.cpp": [
+    "dc306fd3c0cd03caf88f8813941d783463951ec085c09f352aa79122977660fd",
+    "2fe7e2840e3b4a99fdcb9dd03d887f1d16166cae5732526227190d584ea46df1",
+    [
+      [
+        0,
+        0,
+        [
+          "#include \"ModernDisplay.h\"\n"
+        ]
+      ],
+      [
+        18,
+        18,
+        [
+          "#include \"DialogueStyle.h\"\n"
+        ]
+      ],
+      [
+        160,
+        160,
+        [
+          "    if (wide.lfHeight == 24 && wide.lfWidth == 12 && wide.lfCharSet == SHIFTJIS_CHARSET) {\n",
+          "        const wchar_t* name = sakuraFace == 1 ? L\"MS Mincho\" : sakuraFace == 2 ? L\"Yu Gothic\" : sakuraFace == 3 ? L\"Meiryo\" : 0;\n",
+          "        if (sakuraBold) wide.lfWeight = FW_BOLD;\n",
+          "        static int cached[4]={};\n",
+          "        if(name && !cached[sakuraFace]) cached[sakuraFace]=Installed(name)?1:-1;\n",
+          "        if (name && cached[sakuraFace]>0) {\n",
+          "            LOGFONTW custom = wide;\n",
+          "            lstrcpynW(custom.lfFaceName,name,LF_FACESIZE);\n",
+          "            custom.lfQuality=NONANTIALIASED_QUALITY;\n",
+          "            HFONT chosen = CreateFontIndirectW(&custom);\n",
+          "            if (chosen) return chosen;\n",
+          "        }\n",
+          "    }\n"
+        ]
+      ]
+    ]
+  ],
+  "tools/configure.py": [
+    "34877718b77043fb5a878d216230076f908c22f03f037e8fed6c7c9e8f0edd46",
+    "15e3ce35578710b23790c069ba6a2af976f0492145cbb852c58e63aae61b91e7",
+    [
+      [
+        3,
+        5,
+        [
+          "    python tools/configure.py [--orig PATH/TO/ADVcore.exe] [--opt od|o1|o2] [--vs PATH/TO/VisualStudio]\n",
+          "    python tools/configure.py [--orig PATH/TO/ADVcore.exe] --toolchain clang --winsdk-include DIR ... --winsdk-lib DIR ...\n"
+        ]
+      ],
+      [
+        6,
+        7,
+        [
+          "Then ninja builds build/bin/ADVcore.exe. Omit --orig to use the community icon.\n"
+        ]
+      ],
+      [
+        56,
+        57,
+        [
+          "        \"/SAFESEH:NO\", \"/BASE:0x400000\", \"/FIXED\", \"/DYNAMICBASE:NO\", \"/LARGEADDRESSAWARE:NO\"]\n"
+        ]
+      ],
+      [
+        87,
+        88,
+        [
+          "    parser.add_argument(\"--orig\", help=\"Optional original icon for personal builds only\")\n"
+        ]
+      ],
+      [
+        95,
+        99,
+        [
+          "    orig = Path(args.orig).resolve() if args.orig else None\n",
+          "    if orig:\n"
+        ]
+      ],
+      [
+        100,
+        102,
+        []
+      ],
+      [
+        125,
+        128,
+        [
+          "    resource=build/'res/advcore.ico'\n",
+          "    resource.parent.mkdir(exist_ok=True)\n",
+          "    if orig:\n",
+          "        subprocess.run([sys.executable, \"tools/icon.py\", str(orig), str(resource)], check=True)\n",
+          "        check_icon(digest,resource)\n",
+          "    else:\n",
+          "        from project_icon import badge\n",
+          "        resource.write_bytes(badge())\n",
+          "    icon_arg=f' --orig \"{orig}\"' if orig else ''\n"
+        ]
+      ],
+      [
+        148,
+        149,
+        [
+          "        link_rule = f\"  command = lld-link {' '.join(LINK)} /ignore:4099 {libpaths} /OUT:$out \"\n"
+        ]
+      ],
+      [
+        155,
+        156,
+        [
+          "        link_rule = f\"  command = $py tools/vsrun.py link {' '.join(LINK)} /OUT:$out \"\n"
+        ]
+      ],
+      [
+        172,
+        173,
+        [
+          "         \"rule configure\", f\"  command = $py tools/configure.py{icon_arg} --opt {args.opt}\"\n"
+        ]
+      ]
+    ]
+  ],
+  "tools/clangcc.py": [
+    "fba37a981993463aab07bab0a0490883c9148635bb9090553a5db8de40c510ee",
+    "9899c668d45b503598f835aef8c8273273364cee88d636a568c5bdd8b1d6aa30",
+    [
+      [
+        45,
+        46,
+        [
+          "OUT = Path(\".\") / \"build\" / \"clang\"\n"
+        ]
+      ]
+    ]
+  ],
+  "tools/project_icon.py": [
+    "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "f9de6aa2aec458c94f7be18456c49010a0d36a1a0bbeab8ceab50f6ce7fd039f",
+    [
+      [
+        0,
+        0,
+        [
+          "\"\"\"Generate the community launcher's five-petal badge with no DVD artwork.\"\"\"\n",
+          "import math,struct\n",
+          "def badge():\n",
+          "    pixels=bytearray()\n",
+          "    for y in range(32):\n",
+          "        for x in range(32):\n",
+          "            dx,dy=x-15.5,y-15.5\n",
+          "            r=math.hypot(dx,dy)\n",
+          "            radius=10+3.5*math.cos(5*math.atan2(dx,dy))\n",
+          "            color=(0,0,0,0) if r>15.5 else (55,33,36,255) if r>radius else (72,169,237,255) if r<3 else (201,194,255,255)\n",
+          "            pixels.extend(color)\n",
+          "    image=struct.pack('<IiiHHIIiiII',40,32,64,1,32,0,len(pixels),0,0,0,0)+pixels+bytes(128)\n",
+          "    return struct.pack('<HHHBBBBHHII',0,1,1,32,32,0,0,1,32,len(image),22)+image\n"
+        ]
+      ]
+    ]
+  ]
+}

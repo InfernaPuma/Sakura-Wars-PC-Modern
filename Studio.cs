@@ -32,7 +32,7 @@ internal partial class Launcher {
     string shots {get{return Combine(store.Play,"shots");}}
     static Color C(string hex){return ColorTranslator.FromHtml("#"+hex);}
     void DrawLauncher(){
-        Text="Sakura Wars PC Modern 3.9.0 Preview 4";
+        Text="Sakura Wars PC Modern 3.9.0 Preview 5";
         Font=new Font("Segoe UI",10);
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
         ClientSize=new Size(864,552);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
@@ -48,7 +48,7 @@ internal partial class Launcher {
         progress.Bounds=new Rectangle(245,460,586,5);Controls.Add(progress);
         var home=Page("Overview");var display=Page("Display");var pad=Page("Controller");
         var text=Page("Dialogue");var saves=Page("Save manager");var gallery=Page("Gallery");
-        if(developer)BuildControls();
+        BuildControls();
         foreach(var b in nav)b.BringToFront();
         dataTitle=Note(home,"Game data",20,18,540,30,13);
         source.Bounds=new Rectangle(20,60,410,29);source.AccessibleName="Game data";source.ReadOnly=true;home.Controls.Add(source);
@@ -61,7 +61,7 @@ internal partial class Launcher {
         time=Note(home,"",20,227,546,35,13);
         update=Btn(home,"Check for updates",20,290,216,CheckUpdates);
         Btn(home,"Read guide",246,290,146,()=>Process.Start(Combine(Application.StartupPath,"README.txt")));
-        Note(home,"3.9   /   PREVIEW 4",414,299,166,30);
+        Note(home,"3.9   /   PREVIEW 5",414,299,166,30);
         Choice(display,0,"Window mode","mode","Window|Borderless fullscreen");
         Choice(display,1,"Scale","scale","auto|1|2|3|4|5|6|7|8");
         Choice(display,2,"Scaling","filter","Sharp integer|Fit screen|Smooth|Nearest pixel|Quarter steps");
@@ -122,7 +122,7 @@ internal partial class Launcher {
             f.Controls.Add(new PictureBox{Dock=DockStyle.Fill,BackColor=Color.Black,Image=photo.Image,SizeMode=PictureBoxSizeMode.Zoom});f.ShowDialog(this);
         }};
         status=Note(this,"",245,484,393,64);
-        play=Btn(this,"Play",648,482,183,()=>{if(Directory.Exists(store.Play))StartGame();else Prepare();},true);
+        play=Btn(this,"Play",648,482,183,LaunchOrBuild,true);
         play.Height=48;play.Font=new Font("Segoe UI",13,FontStyle.Bold);
     }
     void Navigate(int n){

@@ -2,7 +2,13 @@
 
 Only [v3.3.0](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/tree/v3.3.0) is the verified public baseline for this history. The later entries describe development builds, reviews and private tests. Version numbers do not imply a public download.
 
-## Unreleased — source update
+## 3.9.0 Preview 5 — build on the player’s PC
+
+- Distributed layout contains the launcher and notices only. The first run fetches verified source and a temporary Python runtime, applies the 3.9 changes and compiles locally. No private source kit is required.
+- Added Build & play, an Engine page, offline archive selection, a visible build log and per-user activation. Failed builds leave a working engine selected.
+- Changed the update feed to four-file launcher packages. Preview 4 and earlier need a manual move to the new launcher.
+
+## Earlier source update
 
 - Replaced the v3.3 setup instructions and Python entry point on this branch with the current C# launcher, C++ changes and source checks. The older kit remains available at its tag.
 - Removed the obsolete installer extractor, unused engine search, retired setup graphics and their tests. Kept save migration, legacy preference import and the optional 3.6 developer build path.

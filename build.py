@@ -1,13 +1,10 @@
-"""Test and build the launcher. Private packaging requires an explicit switch and a pinned input."""
+"""Test and build the launcher. Package launcher and original changes only."""
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from subprocess import run
-import argparse, hashlib, os, shutil, zipfile
-parser=argparse.ArgumentParser(description=__doc__)
-parser.add_argument('--private-package',action='store_true',help='Requires the verified engine. Local use only.')
-args=parser.parse_args()
+import hashlib, os, shutil, zipfile
 base=Path(__file__).resolve().parent
-name="SakuraModern-3.9.0-preview.4-Portable-x64.zip"
+name="SakuraModern-3.9.0-preview.5-Launcher-x64.zip"
 docs=["README.txt","CREDITS.md","LICENSE"]
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 with TemporaryDirectory() as d:
@@ -22,8 +19,17 @@ with TemporaryDirectory() as d:
     def assembly(name):
         return "-r:"+str((ref/(name+".dll")).resolve(strict=True))
     csc.extend(assembly(name) for name in ("mscorlib","System","System.Core","System.Xml","System.IO.Compression","System.Security","System.Drawing","System.Windows.Forms"))
+    csc.extend("-resource:"+str(base/"EngineChanges"/f)+",Modern."+f for f in ("apply.py","ModernDisplay.h","edits.json"))
     cmd(*csc,"-warnaserror",assembly("System.Runtime.Serialization"),"-out:Tests.exe","Updates.cs","Repair.cs","Storage.cs","DataFolders.cs","Portable.cs","Migration.cs","LocalBuild.cs","Tests.cs")
     cmd(mono,"Tests.exe")
+    if os.environ.get("SAKURA_TEST_SOURCE"):
+        shutil.copyfile(base/"BuildTests.cs",w/"BuildTests.cs")
+        cmd(*csc,"-warnaserror",assembly("System.Runtime.Serialization"),"-out:BuildTests.exe","BuildTests.cs","Updates.cs","Repair.cs","Storage.cs","DataFolders.cs","LocalBuild.cs")
+        fixtures=[str(Path(os.environ[k]).resolve(strict=True)) for k in ("SAKURA_TEST_SOURCE","SAKURA_TEST_PYTHON")]
+        if os.environ.get("SAKURA_TEST_ENGINE"):
+            fixtures.append(str(Path(os.environ["SAKURA_TEST_ENGINE"]).resolve(strict=True)))
+        cmd(mono,"BuildTests.exe",w/"fixture",*fixtures)
+        cmd("python3","fixture/src/tools/apply.py","fixture/src")
     cmd("python3","Art.py")
     cmd(*csc,"-warnaserror","-platform:x64","-target:winexe","-optimize+","-win32icon:badge.ico",assembly("System.Windows.Forms"),assembly("System.Drawing"),assembly("System.Runtime.Serialization"),"-out:SakuraModern.exe","UpdatePanel.cs","Studio.cs","Pad.cs","Repair.cs","Updates.cs","Launcher.cs","Storage.cs","DataFolders.cs","Portable.cs","Migration.cs","LocalBuild.cs")
     from subprocess import check_output
@@ -38,17 +44,7 @@ with TemporaryDirectory() as d:
     for f in docs+["SakuraModern.exe"]:
         shutil.copyfile(w/f,out/f)
     print(digest(out/"SakuraModern.exe"),"dist/SakuraModern.exe")
-    if not args.private_package:
-        print("Launcher only. Gameplay requires the matching engine and game data.")
-        raise SystemExit(0)
-    if "SAKURA_ENGINE" not in os.environ:
-        raise SystemExit("Set SAKURA_ENGINE to the approved local input for private testing.")
-    engine=Path(os.environ["SAKURA_ENGINE"])
-    if digest(engine)!="4cdfbc773408035059a9a544aa1cfde05e82d16729b6999bc4783b95a50c1613":
-        raise ValueError("Expected the verified private engine")
-    (w/"Engine").mkdir()
-    shutil.copyfile(engine,w/"Engine/ADVcore.exe")
-    expected=set(docs+["SakuraModern.exe","Engine/ADVcore.exe"])
+    expected=set(docs+["SakuraModern.exe"])
     portable=out/name
     with zipfile.ZipFile(portable,"w",zipfile.ZIP_DEFLATED) as z:
         for f in sorted(expected):z.write(w/f,"SakuraModern/"+f)

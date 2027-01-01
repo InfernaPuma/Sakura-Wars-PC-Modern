@@ -71,7 +71,7 @@ class Tests{
             Require(s.Shots().Length==1 && File.ReadAllBytes(f)[0]==2);
             Console.WriteLine("PASS repair swap, rollback, save retention, playtime and backup preview");
             string app=Combine(root,"app"),zip=Combine(root,"new.zip");
-            Directory.CreateDirectory(Combine(app,"Engine"));
+            Directory.CreateDirectory(app);
             Directory.CreateDirectory(Combine(app,"Data"));
             File.WriteAllText(Combine(app,"Data","launcher.txt"),"keep");
             using(var z=new ZipArchive(File.Create(zip),ZipArchiveMode.Create)){
@@ -80,7 +80,7 @@ class Tests{
                     using(var w=new StreamWriter(z.CreateEntry("SakuraModern/"+name).Open()))w.Write("next");
                 }
             }
-            var a1=new Updates.Asset{name="SakuraModern-3.9.0-Portable-x64.zip",digest="sha256:"+Storage.Hash(zip)};
+            var a1=new Updates.Asset{name="SakuraModern-3.9.0-Launcher-x64.zip",digest="sha256:"+Storage.Hash(zip)};
             var r=new Updates.Release{tag_name="v3.9.0",assets=new[]{a1}};
             Require(Updates.Select(r)==null);
             a1.browser_download_url="https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/releases/download/v3.9.0/"+a1.name;

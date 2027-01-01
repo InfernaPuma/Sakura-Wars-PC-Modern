@@ -1,4 +1,8 @@
-# Redistribution review · 3.9.0 Preview 4
+# Preview 5 distribution scope
+
+The new launcher package contains SakuraModern.exe, README.txt, LICENSE and CREDITS.md. It embeds the community edits, patch script and display header. It excludes the compiled engine, baseline source archive, game data, Python and Microsoft build tools. The launcher retrieves the pinned public source and separate dependencies on request. Players supply game data. Keep the locally generated engine private. Local compilation does not settle rights to publish that output. The review below applies to the earlier compiled package.
+
+## Redistribution review · 3.9.0 Preview 4
 
 **Release decision — keep the compiled engine and player ZIP out of the public release.** The evidence supports a narrower source update. This is a project risk assessment, not a legal finding that distribution is necessarily prohibited.
 
