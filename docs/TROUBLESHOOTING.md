@@ -52,7 +52,7 @@ Close both processes and preserve Data and any recovery folders. Repair verifies
 
 ### No compatible stable release found
 
-This is expected if only previews or source releases are available. A matching launcher ZIP with a GitHub SHA-256 digest is required.
+This is expected if only prereleases or source releases are available. A matching launcher ZIP with a GitHub SHA-256 digest is required.
 
 ### SSL/TLS or certificate error
 
@@ -60,8 +60,22 @@ Check the Windows clock, pending Windows updates and network proxy. The launcher
 
 ### Defender or the browser blocks a download
 
-Stop and leave protections enabled. Do not allowlist or restore a flagged file. Keep the detection name, version, download origin and hash if available. The original 3.5 installer was withdrawn. See [security reporting](../SECURITY.md).
+Stop and leave protections enabled. Do not allowlist or restore a flagged file. Keep the detection name, version, download origin and hash if available. The original 3.5 installer was withdrawn.
 
 ## Still stuck?
 
-[Open a bug report](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/issues/new/choose). Include the preview number, Windows version, exact error and reproduction steps. Remove usernames, personal paths and private data. Never attach game files or saves.
+[Open a bug report](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/issues/new/choose). Include the release version, Windows version, exact error and reproduction steps. Remove usernames, personal paths and private data. Never attach game files or saves.
+
+## Dialogue is still Japanese
+
+Open the reading studio and check the English count. Use Engine → Build locally once for the new reader if you imported an old engine. Close the game and restart after editing Data/English.tsv. A single unmatched line keeps its original text. Check the exact Japanese cell including any double dollar signs. For invalid TSV errors, save the previous file elsewhere and import an intact copy. Use UTF-8, literal tabs and one physical line per entry.
+
+## The floating panel still appears
+
+An older engine is running. Install Beta 1 in a new folder, copy the desired Data files and build the engine again. Keep the old Engine folder separate. Restart after editing English.tsv. Do not replace the original MACRO files.
+
+## F7 does nothing
+
+Build the Beta 1 engine once. In Dialogue → Story language and translations, select Japanese with F7 switching or English and save. Start the game again. Plain Japanese deliberately ignores the language shortcut. Try the first letter with the game focused. Press F7 once. The shortcut affects dialogue, leaving the menu language unchanged. The line needs a translation in English.tsv.
+
+If F7 does not work, check Data/NativeReading.txt. Its first number should be 2 for Japanese with switching. Check that Data/Play/MACRO_EN exists and that the launcher reports Local engine ready. Report whether the shortcut changes the current line, the following line, or neither.

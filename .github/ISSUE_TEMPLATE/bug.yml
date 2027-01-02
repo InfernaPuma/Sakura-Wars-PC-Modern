@@ -5,12 +5,12 @@ body:
   - type: markdown
     attributes:
       value: |
-        Read the [troubleshooting guide](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/blob/main/docs/TROUBLESHOOTING.md) first. For security concerns use SECURITY.md. Never upload game files, saves, credentials or full logs.
+        Read the [troubleshooting guide](https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/blob/main/docs/TROUBLESHOOTING.md) first. Never upload game files, saves, credentials or full logs.
   - type: input
     id: version
     attributes:
       label: Exact version or commit
-      placeholder: "3.9.0 Preview 4, upgraded from Preview 3"
+      placeholder: "4.0.0-beta.1, upgraded from 3.9.0-beta.1"
     validations:
       required: true
   - type: input

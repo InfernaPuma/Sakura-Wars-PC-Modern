@@ -80,10 +80,10 @@ class Tests{
                     using(var w=new StreamWriter(z.CreateEntry("SakuraModern/"+name).Open()))w.Write("next");
                 }
             }
-            var a1=new Updates.Asset{name="SakuraModern-3.9.0-Launcher-x64.zip",digest="sha256:"+Storage.Hash(zip)};
-            var r=new Updates.Release{tag_name="v3.9.0",assets=new[]{a1}};
+            var a1=new Updates.Asset{name="SakuraModern-4.0.0-Launcher-x64.zip",digest="sha256:"+Storage.Hash(zip)};
+            var r=new Updates.Release{tag_name="v4.0.0",assets=new[]{a1}};
             Require(Updates.Select(r)==null);
-            a1.browser_download_url="https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/releases/download/v3.9.0/"+a1.name;
+            a1.browser_download_url="https://github.com/InfernaPuma/Sakura-Wars-PC-Modern/releases/download/v4.0.0/"+a1.name;
             Require(Updates.Select(r)==a1);
             using(var buf=new MemoryStream()){
                 var json=new System.Runtime.Serialization.Json.DataContractJsonSerializer(typeof(Updates.Release));

@@ -12,8 +12,8 @@ using Microsoft.Win32;
 using static System.IO.Path;
 
 [assembly:System.Runtime.Versioning.TargetFramework(".NETFramework,Version=v4.8")]
-[assembly:System.Reflection.AssemblyVersion("3.9.0.6")]
-[assembly:System.Reflection.AssemblyInformationalVersion("3.9.0-beta.1")]
+[assembly:System.Reflection.AssemblyVersion("4.0.0.10")]
+[assembly:System.Reflection.AssemblyInformationalVersion("4.0.0-beta.1")]
 internal partial class Launcher:Form {
     static string local=Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
     static readonly string data=Combine(Application.StartupPath,"Data");
@@ -133,7 +133,7 @@ internal partial class Launcher:Form {
         string input=archive.Text;
         if(input!=""&&!File.Exists(input))throw new IOException("Choose the source ZIP again or use automatic download.");
         bool install=LocalBuild.Compiler()=="";
-        string msg="Build the 3.9 engine on this PC? The launcher checks the source from GitHub and an isolated Python runtime from python.org against pinned SHA-256 hashes. Local verified archives work offline. Your saves stay in Data.";
+        string msg="Build the 4.0 engine on this PC? The launcher checks the source from GitHub and an isolated Python runtime from python.org against pinned SHA-256 hashes. Local verified archives work offline. Your saves stay in Data.";
         if(install)msg+="\r\n\r\nNo compatible x86 compiler was detected. Allow WinGet to open Microsoft Build Tools 2022 setup? This installs system-wide tools, can use several GB and may require administrator approval. Review the terms in setup.";
         else msg+="\r\n\r\nUses the installed x86 compiler and Windows SDK.";
         if(launch)msg+=" The game will start after setup.";
@@ -152,7 +152,7 @@ internal partial class Launcher:Form {
     void BuildControls(){
         buildTab=Page("Engine");
         buildState=Note(buildTab,"Local engine",18,14,544,36,13);
-        Note(buildTab,"Build once on this PC. Setup uses a verified GitHub snapshot, the 3.9 changes in this launcher and a temporary Python runtime.",18,55,544,58);
+        Note(buildTab,"Build once on this PC. Setup uses a verified GitHub snapshot, the 4.0 changes in this launcher and a temporary Python runtime.",18,55,544,58);
         archive=new TextBox{Bounds=new Rectangle(18,128,393,28),ReadOnly=true,AccessibleName="Source archive",
             Text=LocalBuild.Suggested(LocalBuild.SourceName,store.Root)};
         buildTab.Controls.Add(archive);
@@ -169,7 +169,7 @@ internal partial class Launcher:Form {
             if(!File.Exists(builder.Log))throw new IOException("No build log yet.");
             Process.Start(new ProcessStartInfo(Combine(Environment.SystemDirectory,"notepad.exe"),"\""+builder.Log+"\""){UseShellExecute=false});
         });
-        previous=Btn(buildTab,"Use Preview 4 engine",305,302,250,()=>{
+        previous=Btn(buildTab,"Use legacy engine",305,302,250,()=>{
             Storage.Engine(bundled);builder.Previous();Locate();
         });
     }
@@ -227,7 +227,7 @@ internal partial class Launcher:Form {
         if(ready)source.Text=store.Play;
         independent=(compiled||engine.Text==bundled)&&File.Exists(engine.Text);
         previous.Visible=compiled&&File.Exists(bundled);
-        buildState.Text=compiled?"Local engine ready":independent?"Verified Preview 4 engine":"First-time engine setup";
+        buildState.Text=compiled?"Local engine ready":independent?"Legacy engine (Japanese only)":"First-time engine setup";
         bool hasData=source.Text.Length>0;
         bool hasSave=File.Exists(Combine(store.Save,"INDEX.DAT"));
         dataTitle.Text=ready?"Game data   /   Local copy":hasData?"Game data   /   Folder found":"Game data   /   Choose a folder";
@@ -279,6 +279,7 @@ internal partial class Launcher:Form {
             {"fullscreen",Id("mode").ToString()},{"scale",boxes["scale"].Text},{"integer",Id("filter")==0?"1":"0"},{"smooth",Id("filter")==2?"1":"0"},
             {"remember_window","0"},{"pad",Id("pad")==0?"1":"0"},{"pad_dead_zone",boxes["zone"].Text},{"language",boxes["language"].Text}};
         string args="-dir \""+store.Play+"\" -dialogue-style "+Id("palette");
+        args+=boxes["language"].Text=="english"?" -english":" -japanese";
         if(Id("face")>0)args+=" -font-choice "+Id("face");
         if(Id("bold")>0)args+=" -font-bold";
         if(Id("edge")>0)args+=" -edge "+Id("edge");
@@ -287,6 +288,7 @@ internal partial class Launcher:Form {
         if(Id("aa")==1)args+=" -edge-aa";
         Job(()=>{
             VerifySelected(exe);store.CheckFolders();store.Backup();
+            if(compiled)PrepareReader();
             string file=Combine(store.Save,"port.ini");
             var encoding=Encoding.GetEncoding(28591);
             var lines=File.Exists(file)?encoding.GetString(File.ReadAllBytes(file)).Replace("\r","").Split(new char[] { '\n' }):new string[0];

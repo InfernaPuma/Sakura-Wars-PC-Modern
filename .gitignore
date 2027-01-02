@@ -24,3 +24,6 @@
 *.cab
 __pycache__/
 .vs/
+
+*.tsv
+!translations/*.tsv

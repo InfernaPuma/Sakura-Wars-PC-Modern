@@ -21,7 +21,7 @@ internal sealed class LocalBuild {
     readonly string root;
     internal LocalBuild(string dir){root=dir;}
     internal string Log {get{return Combine(root,"Build.log");}}
-    static readonly string[] Edits={"apply.py","edits.json","ModernDisplay.h"};
+    static readonly string[] Edits={"apply.py","edits.json","ModernDisplay.h","MenuEnglish.h","Reader.h"};
     static byte[] Resource(string name){
         using(var src=typeof(LocalBuild).Assembly.GetManifestResourceStream("Modern."+name))
         using(var dst=new MemoryStream()){
@@ -38,7 +38,7 @@ internal sealed class LocalBuild {
             return bytes;
         }
     }
-    string Receipt {get{return Combine(root,"local-39.dat");}}
+    string Receipt {get{return Combine(root,"local-409.dat");}}
     internal string Products {get{return Combine(root,"Builds");}}
     internal static string Downloads {get{return Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile),"Downloads");}}
     internal static string Suggested(string name,string root){
@@ -186,7 +186,7 @@ internal sealed class LocalBuild {
                 byte[] runtime=py==""?Download(Url,PythonHash):Read(py,PythonHash);
                 Directory.CreateDirectory(work);
                 Stage(work,source,runtime);
-                report(7,"Applying 3.9 graphics, text and input changes…");
+                report(7,"Applying 4.0 graphics, text and input changes…");
                 Run(work,"tools/apply.py .",log.WriteLine);
                 report(8,"Configuring the x86 compiler and Windows SDK…");
                 Action<string> line=s=>{

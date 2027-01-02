@@ -23,6 +23,8 @@ def apply(root):
         if digest(text) != after:
             raise ValueError("Could not verify modifications to " + name)
         ready[path] = text
+    ready[root / "port/MenuEnglish.h"] = (here / "MenuEnglish.h").read_text(encoding="utf-8")
+    ready[root / "port/Reader.h"] = (here / "Reader.h").read_text(encoding="utf-8")
     ready[root / "port/ModernDisplay.h"] = (here / "ModernDisplay.h").read_text(encoding="utf-8")
     for path, text in ready.items():
         path.write_bytes(text.encode("utf-8"))

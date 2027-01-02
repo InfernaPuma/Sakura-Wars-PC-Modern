@@ -32,7 +32,7 @@ internal partial class Launcher {
     string shots {get{return Combine(store.Play,"shots");}}
     static Color C(string hex){return ColorTranslator.FromHtml("#"+hex);}
     void DrawLauncher(){
-        Text="Sakura Wars PC Modern 3.9.0 Beta 1";
+        Text="Sakura Wars PC Modern 4.0.0 Beta 1";
         Font=new Font("Segoe UI",10);
         AutoScaleDimensions=new SizeF(96,96);AutoScaleMode=AutoScaleMode.Dpi;
         ClientSize=new Size(864,552);FormBorderStyle=FormBorderStyle.FixedSingle;MaximizeBox=false;
@@ -61,7 +61,7 @@ internal partial class Launcher {
         time=Note(home,"",20,227,546,35,13);
         update=Btn(home,"Check for updates",20,290,216,CheckUpdates);
         Btn(home,"Read guide",246,290,146,()=>Process.Start(Combine(Application.StartupPath,"README.txt")));
-        Note(home,"3.9   /   BETA 1",414,299,166,30);
+        Note(home,"4.0   /   BETA 1",414,299,166,30);
         Choice(display,0,"Window mode","mode","Window|Borderless fullscreen");
         Choice(display,1,"Scale","scale","auto|1|2|3|4|5|6|7|8");
         Choice(display,2,"Scaling","filter","Sharp integer|Fit screen|Smooth|Nearest pixel|Quarter steps");
@@ -93,7 +93,7 @@ internal partial class Launcher {
         }
         Note(pad,"Choose the input for each game action.",18,307,340,55);
         Btn(pad,"Reset buttons",376,310,169,()=>{for(int i=0;i<14;i++)boxes["button"+i].SelectedIndex=i;});
-        Choice(text,0,"Settings language","language","english|japanese");
+        Choice(text,0,"Menu language","language","english|japanese");
         Choice(text,1,"Font","face","Game default|MS Mincho|Yu Gothic|Meiryo");
         Choice(text,2,"Weight","bold","Regular|Bold");
         Choice(text,3,"Palette","palette","Original|High contrast|Black without shadow");
@@ -101,7 +101,7 @@ internal partial class Launcher {
         preview=new Panel{Bounds=new Rectangle(18,207,528,94)};text.Controls.Add(preview);
         preview.Paint+=(s,e)=>Sample(e.Graphics);
         foreach(var b in boxes.Values)b.SelectedIndexChanged+=(s,e)=>preview.Invalidate();
-        Note(text,"Font preview only. The story remains in Japanese.",18,315,545,37);
+        Btn(text,"Story language and translations",18,311,308,ReadingDesk,true);Note(text,"F5 backup   ·   F6 restore",339,318,211,32);
         copies=Choice(saves,0,"Backup time",null,"");
         saveInfo=Note(saves,"",18,83,231,144);
         thumb=Picture(saves,257,61,288,216);

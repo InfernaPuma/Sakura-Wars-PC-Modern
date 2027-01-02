@@ -45,3 +45,14 @@ git add SHA256SUMS
 ```
 
 For an archive on Windows use `Get-FileHash -Algorithm SHA256 .\archive.zip` with the actual filename. Compare it to the separately supplied archive digest. GitHub-generated source archives can have different bytes.
+
+## Translation tests on Linux
+
+See [community edits](translations/README.md). For the optional local integration test use Mono with I18N.CJK, an installed game folder, your own full v2.1 TSV and a fresh scratch directory. The native harness uses Linux iconv and g++.
+
+```sh
+out=$(mktemp -d)
+mcs -out:"$out/check.exe" CatalogTests.cs Catalog.cs Storage.cs DataFolders.cs Repair.cs
+mono "$out/check.exe" "$GAME" "$TSV" "$out"
+python3 translations/test_reader.py "$TSV" "$out/tables-test"
+```

@@ -30,7 +30,7 @@ public static class Updates {
     }
     static void FetchOnce(string url,Stream dest,int limit){
         var request=(HttpWebRequest)WebRequest.Create(url);
-        request.UserAgent="SakuraModern/3.9";request.Timeout=limit==16000000?90000:20000;request.ReadWriteTimeout=60000;
+        request.UserAgent="SakuraModern/4.0";request.Timeout=limit==16000000?90000:20000;request.ReadWriteTimeout=60000;
         using(var response=request.GetResponse()){
             if(response.ResponseUri.Scheme!="https")throw new IOException("HTTPS required.");
             using(var input=response.GetResponseStream()){
@@ -45,7 +45,7 @@ public static class Updates {
     internal static Asset Select(Release r){
         if(r==null||r.draft||r.prerelease||r.assets==null||!Regex.IsMatch(r.tag_name??"",@"\Av\d+\.\d+\.\d+\z"))return null;
         Version version;
-        if(!Version.TryParse(r.tag_name.Substring(1),out version)||version<new Version(3,9,0))return null;
+        if(!Version.TryParse(r.tag_name.Substring(1),out version)||version<new Version(4,0,0))return null;
         string name="SakuraModern-"+r.tag_name.Substring(1)+"-Launcher-x64.zip";
         return r.assets.FirstOrDefault(a=>a!=null&&a.name==name&&a.browser_download_url=="https://github.com/"+Repo+"/releases/download/"+r.tag_name+"/"+name&&Regex.IsMatch(a.digest??"",@"\Asha256:[0-9a-f]{64}\z"));
     }

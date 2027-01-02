@@ -1,12 +1,11 @@
-SAKURA WARS PC MODERN   /   3.9.0 Beta 1   /   Windows 11 x64
+SAKURA WARS PC MODERN   /   4.0.0 Beta 1   /   Windows 11 x64
 Portable launcher with local compilation. The engine is built on your PC.
 
 UPGRADING
 Close the game and launcher. Back up your Data folder separately. Extract the
 new ZIP to a fresh writable folder. Copy your existing Data folder beside
 SakuraModern.exe before opening it. Keep the old folder until you check saves.
-To test local compilation do not copy the old Engine folder. A verified
-Preview 4 engine is still recognized if present. No earlier version is needed.
+Leave the old Engine folder behind. Use Build & play to prepare the local engine.
 
 FIRST PLAY
 1. Extract the whole ZIP outside Program Files, for example C:\Games\SakuraModern.
@@ -17,7 +16,7 @@ FIRST PLAY
    SAKURA1, SAKURA2, SAKURA3 and SAVE/INDEX.DAT.
 3. Select Build & play. Review the prompts. The launcher requests a pinned
    source ZIP from GitHub and temporary Python from python.org. It applies
-   the 3.9 changes locally. No installed Python or Ninja is required.
+   the 4.0 changes locally. No installed Python or Ninja is required.
 4. The build requires MSVC x86 C++ tools and a Windows SDK. If the compiler
    is missing, the launcher can start Microsoft Build Tools 2022 installation
    through WinGet with your approval. The IDE is optional. The tools install
@@ -67,14 +66,52 @@ Adaptive 2x softens diagonals
 including text. Scanlines and the CRT mask are software effects best at
 2x or 4x. Disable effects and smoothing if performance drops. The font
 preview approximates the game. Missing fonts may fall back. The language
-setting changes engine menus only. The story remains Japanese.
+setting changes engine menus only.
+
+CLASSIC TEXT AND MENUS
+Under Dialogue choose Menu language > english, Font > Game default and
+Weight > Regular. Choose the original palette and default shadow. Use
+a literal \n in an English TSV cell for an intentional line break.
+The engine requests MS Gothic and uses Windows font fallback if missing.
+Main Menu, Options and save labels change independently of the story.
+Decorative lettering, some key names and minigames remain Japanese.
+The original SPR files are untouched.
+
+STORY LANGUAGE   /   4.0 BETA 1
+Extract into a new folder. Back up saves before copying your old Data folder.
+Leave the old Engine folder behind. Build the Beta 1 engine once.
+Dialogue > Story language and translations switches Japanese and English.
+Japanese reads the original MACRO files directly and needs no TSV.
+English and Japanese with F7 switching use Data/English.tsv. Edit only
+the English column of English.tsv and keep the original Japanese column.
+In those two modes the launcher rebuilds Data/Play/MACRO_EN from the original MACRO.
+The game reads the selected folder's scene scripts and message tables.
+Previous differing English folders are kept with a .previous- suffix.
+No rebuild of the executable is required after changing the TSV.
+Do not install MACRO_EN over your original Japanese files. These UTF-8
+tables require Beta 1. Minigame tables outside MACRO remain Japanese.
+The original frame, face and advance arrow are kept. English wraps and
+shrinks to fit. For choices, separate options with two spaces, slash, two
+spaces. Ambiguous option counts keep the original Japanese choices.
+Click while text appears to finish the line. A second click advances and
+ends any remaining voice. Enter and controller confirm work the same way.
+Choose Text speed under Dialogue > Story language and translations.
+Original, Fast, Medium, Slow and Instant apply to both languages.
+Text speed defaults to Original. The game steps through the Japanese
+line with its own voice cues and pauses. English fills the same interval.
+F7 preserves progress in Original mode. Completed lines switch immediately.
+Old default speeds migrate to Original. Choose a fixed speed to override it.
+F7 switches the current line. Ctrl skips. Volume and dead zone wrap at both ends.
+F7 switches dialogue in both bilingual modes during play. Page Up / Page Down
+browse history there. End returns to the current line. Hold F8 for read
+lines. F5 / F6 in the launcher back up and restore on-disk saves.
 
 DATA AND RECOVERY
 Data/Play/SAVE holds saves and engine settings. Data/Play/shots holds
 captures. New backups in Data/Backups include the most recent available
 capture up to 8 MiB. It may depict a different moment. Restore verifies
 the save files and backs up current progress first. Time played counts
-engine process time at exit, including menus, starting with this preview.
+engine process time at exit, including menus, starting with this release.
 Use Verify files to inspect assets. Repair requires a separate original
 installation and 2 GiB free. It replaces the five asset folders after
 verification. Saves and shots remain in place. The old folders stay in
@@ -86,6 +123,4 @@ Check for updates contacts GitHub on request. Apply update installs a
 compatible stable launcher package and keeps the old program files in
 Update-*.previous. Reopen the launcher. If Windows locks the executable,
 close it and use the manual upgrade steps above. Only use trusted packages.
-Keep security software on. This beta is unsigned. The project owner reported
-success with Preview 5 on an existing Windows 11 PC. A clean Windows 11
-installation still needs testing. See CREDITS.md for attribution.
+Keep security software on. This beta is unsigned. See CREDITS.md for attribution.

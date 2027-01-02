@@ -17,3 +17,5 @@ jobs:
         run: |
           g++ -std=c++11 -Wall -Werror -fsanitize=undefined,bounds -fno-sanitize-recover=all EngineChanges/test.cpp -o /tmp/modern-test
           /tmp/modern-test
+      - name: Validate translation contributions
+        run: python3 translations/contribute.py

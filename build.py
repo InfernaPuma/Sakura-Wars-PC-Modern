@@ -4,13 +4,13 @@ from tempfile import TemporaryDirectory
 from subprocess import run
 import hashlib, os, shutil, zipfile
 base=Path(__file__).resolve().parent
-name="SakuraModern-3.9.0-beta.1-Launcher-x64.zip"
+name="SakuraModern-4.0.0-beta.1-Launcher-x64.zip"
 docs=["README.txt","CREDITS.md","LICENSE"]
 def digest(p):return hashlib.sha256(p.read_bytes()).hexdigest()
 with TemporaryDirectory() as d:
     w=Path(d)
     def cmd(*args):run(args,cwd=w,check=True)
-    for f in docs+["UpdatePanel.cs","Pad.cs","Studio.cs","Repair.cs","Updates.cs","Launcher.cs","Storage.cs","DataFolders.cs","Portable.cs","Migration.cs","LocalBuild.cs","Tests.cs","Art.py"]:
+    for f in docs+["ReaderUI.cs","Catalog.cs","UpdatePanel.cs","Pad.cs","Studio.cs","Repair.cs","Updates.cs","Launcher.cs","Storage.cs","DataFolders.cs","Portable.cs","Migration.cs","LocalBuild.cs","Tests.cs","Art.py"]:
         shutil.copyfile(base/f,w/f)
     csc=["mono-sgen",Path(os.environ["MONO_PATH"])/"mcs.exe"] if "MONO_PATH" in os.environ else ["mcs"]
     mono="mono-sgen" if shutil.which("mono-sgen") else "mono"
@@ -19,7 +19,7 @@ with TemporaryDirectory() as d:
     def assembly(name):
         return "-r:"+str((ref/(name+".dll")).resolve(strict=True))
     csc.extend(assembly(name) for name in ("mscorlib","System","System.Core","System.Xml","System.IO.Compression","System.Security","System.Drawing","System.Windows.Forms"))
-    csc.extend("-resource:"+str(base/"EngineChanges"/f)+",Modern."+f for f in ("apply.py","ModernDisplay.h","edits.json"))
+    csc.extend("-resource:"+str(base/"EngineChanges"/f)+",Modern."+f for f in ("apply.py","ModernDisplay.h","MenuEnglish.h","Reader.h","edits.json"))
     cmd(*csc,"-warnaserror",assembly("System.Runtime.Serialization"),"-out:Tests.exe","Updates.cs","Repair.cs","Storage.cs","DataFolders.cs","Portable.cs","Migration.cs","LocalBuild.cs","Tests.cs")
     cmd(mono,"Tests.exe")
     if os.environ.get("SAKURA_TEST_SOURCE"):
@@ -31,7 +31,7 @@ with TemporaryDirectory() as d:
         cmd(mono,"BuildTests.exe",w/"fixture",*fixtures)
         cmd("python3","fixture/src/tools/apply.py","fixture/src")
     cmd("python3","Art.py")
-    cmd(*csc,"-warnaserror","-platform:x64","-target:winexe","-optimize+","-win32icon:badge.ico",assembly("System.Windows.Forms"),assembly("System.Drawing"),assembly("System.Runtime.Serialization"),"-out:SakuraModern.exe","UpdatePanel.cs","Studio.cs","Pad.cs","Repair.cs","Updates.cs","Launcher.cs","Storage.cs","DataFolders.cs","Portable.cs","Migration.cs","LocalBuild.cs")
+    cmd(*csc,"-warnaserror","-platform:x64","-target:winexe","-optimize+","-win32icon:badge.ico",assembly("System.Windows.Forms"),assembly("System.Drawing"),assembly("System.Runtime.Serialization"),"-out:SakuraModern.exe","ReaderUI.cs","Catalog.cs","UpdatePanel.cs","Studio.cs","Pad.cs","Repair.cs","Updates.cs","Launcher.cs","Storage.cs","DataFolders.cs","Portable.cs","Migration.cs","LocalBuild.cs")
     from subprocess import check_output
     for binary in ("Tests.exe","SakuraModern.exe"):
         refs=check_output(["monodis","--memberref",str(w/binary)],text=True)

@@ -1,0 +1,9 @@
+# Scene tables and recovery
+
+Japanese mode reads MACRO directly and ignores old translation files. The Template button creates an editable English.tsv only if one is missing. In English or Japanese with F7 switching, the game folder under Data/Play contains the original MACRO folder and the generated MACRO_EN folder. Leave both there. Use English.tsv as the editing source. The launcher compares the generated files on each bilingual launch, keeps identical sets in place and retains a replaced set as MACRO_EN.previous- followed by a unique identifier. Back up your edits separately before removing old folders. The public source and launcher packages exclude both game folders.
+
+The launcher writes Story.cfg with the selected starting language, English reveal delay and LIPS multiplier. Scene loads select the matching folder for both the executable script and its message table. Ordinary English dialogue comes directly from the selected record. F7 can load an alternate row by its position and ID. LIPS reads the original double-byte labels for option count and geometry. Separate English choices with two spaces, slash and two spaces. Ambiguous choices stay Japanese. Other game text, including minigames outside MACRO, can remain Japanese.
+
+The table starts with two big-endian 16-bit word offsets. The first points to the record section and the second to the timing section. Each directory entry contains a message ID and a word offset relative to the record section. Each record retains four metadata bytes. An English payload starts with bytes 01 45 and contains UTF-8 followed by two zero bytes and padding to an even length. Missing translations preserve the original CP932 payload. The timing section is copied verbatim. A record or timing position outside the 16-bit range stops the build before activation.
+
+Never copy the English tables over the original DVD installation. The original game cannot interpret this extension.

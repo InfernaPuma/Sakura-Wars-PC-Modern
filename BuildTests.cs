@@ -16,7 +16,7 @@ class BuildTests {
         Reject(()=>LocalBuild.Stage(work,src,damaged));
         Require(!Directory.Exists(work));
         LocalBuild.Stage(work,src,py);
-        foreach(var f in new[]{"apply.py","ModernDisplay.h","edits.json"})
+        foreach(var f in new[]{"apply.py","ModernDisplay.h","MenuEnglish.h","Reader.h","edits.json"})
             Require(File.Exists(Combine(work,"src","tools",f)));
         Require(File.Exists(Combine(work,"src","tools","direct.py")));
         Require(File.Exists(Combine(work,"py","python.exe")));

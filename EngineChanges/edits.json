@@ -56,7 +56,7 @@
   ],
   "port/ddraw.cpp": [
     "aa03739ec332b2c664587f5dbc43e408cd4641a24b7d8c01ebc89caa4a299eb4",
-    "f14c33e1b62f5d5254f29f61bdf7c4a5fa6fa56c3d2664f1eab917d33c1960a2",
+    "53a7a9b2447acf284a4c5f9da9adbdf1c7489ef130ccf691c6c4b624fc072d3b",
     [
       [
         0,
@@ -70,6 +70,13 @@
         20,
         [
           "#include \"DialogueStyle.h\"\n"
+        ]
+      ],
+      [
+        21,
+        21,
+        [
+          "#include \"Reader.h\"\n"
         ]
       ],
       [
@@ -133,6 +140,13 @@
         491,
         491,
         [
+          "        { Reader::state.window=window;\n",
+          "        bool toggle=wparam==VK_F7;\n",
+          "        if(toggle || wparam==VK_PRIOR || wparam==VK_NEXT || wparam==VK_END){\n",
+          "            if(message==WM_KEYDOWN && !(lparam & (1<<30))) Reader::key(toggle?VK_F7:wparam);\n",
+          "            return 0;\n",
+          "        }\n",
+          "        }\n",
           "        if(wparam==VK_F9){\n",
           "            if(message==WM_KEYDOWN && !(lparam & (1<<30))){\n",
           "                static int initial=modernAspect;\n",
@@ -395,6 +409,334 @@
           "            pixels.extend(color)\n",
           "    image=struct.pack('<IiiHHIIiiII',40,32,64,1,32,0,len(pixels),0,0,0,0)+pixels+bytes(128)\n",
           "    return struct.pack('<HHHBBBBHHII',0,1,1,32,32,0,0,1,32,len(image),22)+image\n"
+        ]
+      ]
+    ]
+  ],
+  "game/src/text_0041B880.cpp": [
+    "0f6d7753040441109a6789b7c75e6556888106e465fd66750394f559d4289735",
+    "6544be6a730d18768c04211acb32b64f497ade9dea6c3ad12f3095a9b86f7790",
+    [
+      [
+        0,
+        0,
+        [
+          "extern \"C\" const char* OriginalSource(const char*);\n",
+          "extern \"C\" void ReaderMessage(const char*,int);\n",
+          "extern \"C\" void ReaderClear();\n"
+        ]
+      ],
+      [
+        1085,
+        1086,
+        [
+          "{ ReaderClear();\n"
+        ]
+      ],
+      [
+        1138,
+        1139,
+        [
+          "int PrintMessageEx(const char* a,const char* b,int c) { ReaderMessage(a,(int)g_messageWindow); a=OriginalSource(a); int StartText(...); int SetHandleAutoClear(...);  int n=lstrlen(a),m=lstrlen(b); int len=n+m+3; char* p=(char*)::operator new(len); memset(p,0,len); memcpy(p,a,n); memcpy(p+n+2,b,m); g_messageText=StartText(g_messageWindow,0,0,p,c); SetHandleAutoClear(&g_messageText); return 1;}\n"
+        ]
+      ],
+      [
+        1147,
+        1148,
+        [
+          "void ClearMessageWindow(void) { ReaderClear();\n"
+        ]
+      ]
+    ]
+  ],
+  "game/src/text_00422800.cpp": [
+    "91193e8b372a983a7201615ebea499e9599adfb0646876422f23a55a26f2a313",
+    "9c50fd01e14df601e741cef28f284c1a3f9c750c3dc66000ade9f2512194f128",
+    [
+      [
+        0,
+        0,
+        [
+          "extern \"C\" char* ChoiceStructure(char*);\n",
+          "extern \"C\" int NativeOption(int,int,int,int);\n",
+          "extern \"C\" int ReaderChoice(const char*,int);\n",
+          "extern \"C\" void ReaderClear();\n"
+        ]
+      ],
+      [
+        113,
+        114,
+        [
+          "{ ReaderClear();\n"
+        ]
+      ],
+      [
+        187,
+        188,
+        [
+          "int StartLipsEx(char* str,int timeLimit,int arg) { timeLimit=ReaderChoice(str,timeLimit); str=ChoiceStructure(str);\n"
+        ]
+      ],
+      [
+        210,
+        211,
+        [
+          "if(!NativeOption(g_lipsWindow,i,g_lipsCount,((int*)g_lipsTexts)[i+7])) DrawGothicText(g_lipsWindow,g_lipsTexts[i],x,g_lipsY[i]);\n"
+        ]
+      ],
+      [
+        216,
+        217,
+        [
+          "if(!NativeOption(g_lipsWindow,i,g_lipsCount,((int*)g_lipsTexts)[i+7])) DrawGothicText(g_lipsWindow,g_lipsTexts[i],x,g_lipsY[i]);\n"
+        ]
+      ]
+    ]
+  ],
+  "game/src/text_00424140.cpp": [
+    "6244d4871dff6eee9bd3a949f1767c111280a689e615542204d0bed30dd2b995",
+    "b52807dd14d5730b5808073b466de457918328033bc1973018d1074cf0b692ea",
+    [
+      [
+        0,
+        0,
+        [
+          "extern \"C\" const char* StoryFolder(unsigned);\n",
+          "extern \"C\" void StoryRecord(const char*,unsigned,unsigned);\n",
+          "extern \"C\" void StoryReset();\n",
+          "extern \"C\" void ReaderIdentify(unsigned,unsigned);\n",
+          "extern \"C\" void ReaderRead();\n",
+          "extern \"C\" int ReaderSkip();\n",
+          "extern \"C\" int FinishReview(int);\n",
+          "extern \"C\" int NativeReview();\n"
+        ]
+      ],
+      [
+        856,
+        857,
+        [
+          "  wsprintfA(name, \"%s%.02d%.02d%s\", StoryFolder(scene), chapter, number, \".bin\");\n"
+        ]
+      ],
+      [
+        864,
+        865,
+        [
+          "  wsprintfA(name, \"%s%.02d%.02d%s\", StoryFolder(scene), chapter, number, \"tbl.bin\");\n"
+        ]
+      ],
+      [
+        1024,
+        1025,
+        [
+          "g_macro.message=message->text;ClearMessageWindow();PrintMessage(message->text,message->name); ReaderIdentify(GetGameState()->scene,id);\n"
+        ]
+      ],
+      [
+        1043,
+        1043,
+        [
+          "if(FinishReview(IsButtonPressed(0)) || NativeReview())return;\n",
+          "if(ReaderSkip()){VoiceStop();++s->step;return;}\n"
+        ]
+      ],
+      [
+        1044,
+        1045,
+        [
+          "if((IsButtonPressed(0)||IsButtonHeld(2)||IsButtonPressed(1))&&IsVoicePlaying())VoiceStop();\n"
+        ]
+      ],
+      [
+        1051,
+        1052,
+        [
+          "ReaderRead();HideWaitIcon();StopBustupTalk(1);ClearMessageWindow();g_macro.message=0;g_macro.decoding=1;EndMacroTask(task);return;\n"
+        ]
+      ],
+      [
+        1105,
+        1106,
+        [
+          "  out->text = p + 2; StoryRecord((const char*)out->text,i,id);\n"
+        ]
+      ],
+      [
+        3093,
+        3094,
+        [
+          "    if(FinishReview(IsButtonPressed(0)))return;\n",
+          "    if(((IsButtonPressed(0) || IsButtonHeld(2) || IsButtonPressed(1)) && IsVoicePlaying()) || GetSystemData()->field_68==1) VoiceStop();\n"
+        ]
+      ],
+      [
+        3095,
+        3095,
+        [
+          "    NativeReview();\n"
+        ]
+      ],
+      [
+        3425,
+        3426,
+        [
+          "int MacroLoadMinigameText(int minigame) { StoryReset();\n"
+        ]
+      ]
+    ]
+  ],
+  "game/src/text_00401000.cpp": [
+    "98a414df91aecc6da652f84b2f2106d1d5c515750adedb0bc3c9bd492fea612f",
+    "2fa8fe517c4582502559a889d2327d58455e6c513c158b0c60cb3ee4ab1dbc73",
+    [
+      [
+        0,
+        0,
+        [
+          "int GetInputPressed(void);\n",
+          "extern \"C\" int DialogueSpeed(int);\n",
+          "extern \"C\" int OriginalGlyph(int,unsigned);\n",
+          "extern \"C\" int NativeTick(int,const char*,unsigned,unsigned*,int);\n"
+        ]
+      ],
+      [
+        607,
+        607,
+        [
+          "int beat=OriginalGlyph(q->surface,q->pos);if(beat==1)return 1;if(beat==0)continue;\n"
+        ]
+      ],
+      [
+        616,
+        616,
+        [
+          " int speed=DialogueSpeed(q->surface);\n",
+          " bool finish=speed>=0 && ((GetInputPressed()&1)!=0 || speed==0);\n",
+          " int reading=NativeTick(q->surface,text,now,&q->pos,finish || (GetInputHeld()&6)!=0);\n",
+          " if(reading>=0){if(reading==0)p->kind=HANDLE_OVER;return 1;}\n",
+          " if(finish){\n",
+          "     while(PutTextChar(q,text)){}\n",
+          "     p->kind=HANDLE_OVER;\n",
+          "     return 1;\n",
+          " }\n"
+        ]
+      ],
+      [
+        618,
+        618,
+        [
+          " if(speed>0 && speed<255){\n",
+          "     // Fixed speed for native Japanese glyphs. Keep the original voice task independent.\n",
+          "     timing=\"\";length=0;q->wait=speed;\n",
+          " }\n"
+        ]
+      ]
+    ]
+  ],
+  "game/src/text_0040C5B0.cpp": [
+    "b4e9696a563e7133ffcf218da8763981884785b3be8579b376dde8c8bba8c5d7",
+    "2a19a37e450835160dca870b438eb029ab154b5530600e90419b1e1f52399a92",
+    [
+      [
+        0,
+        0,
+        [
+          "extern \"C\" int ModernLabel(void*,const char*,int,int,int,int,unsigned,unsigned);\n"
+        ]
+      ],
+      [
+        231,
+        232,
+        [
+          "if(!ModernLabel((void*)dc,str,x,y,width,height,color,shadow)) DrawSakuraSpriteGlyph(dc, str, x, y, color, shadow);\n"
+        ]
+      ],
+      [
+        234,
+        234,
+        [
+          "}\n",
+          "\n",
+          "int SetRedraw(...);int WindowExists(CDdrawWindow*);\n",
+          "extern \"C\" int PaintNative(HDC,int,int,int,int,const wchar_t*,unsigned,int);\n",
+          "extern \"C\" int NativeWindow(int id,const wchar_t* text,unsigned visible,int y){\n",
+          "    CDdrawWindow* w=(CDdrawWindow*)id;\n",
+          "    if(!w || !text || !*text || !WindowExists(w))return 0;\n",
+          "    IDirectDrawSurface* sprite=GetSpriteSurface(w->sprites[0]);\n",
+          "    HDC dc;\n",
+          "    if(!sprite || sprite->GetDC(&dc))return 0;\n",
+          "    int ok=PaintNative(dc,w->text.left-w->frame.left,w->text.top-w->frame.top,\n",
+          "        w->text.right-w->text.left,w->text.bottom-w->text.top,text,visible,y);\n",
+          "    sprite->ReleaseDC(dc);\n",
+          "    if(ok)SetRedraw(14,1);\n",
+          "    return ok;\n"
+        ]
+      ]
+    ]
+  ],
+  "port/menu.cpp": [
+    "0ff5a3ef5617f0a51ee9c75a279d1c8fb6d95c08f2ac225ffbdb4a79ea17d842",
+    "f9b9ee85bb2cf4ffbf7ffcf1fc4956d645d4dcc43914c101e50d77c7bed315b6",
+    [
+      [
+        56,
+        56,
+        [
+          "#include \"MenuEnglish.h\"\n"
+        ]
+      ],
+      [
+        130,
+        130,
+        [
+          "    ModernArt(SCRATCH,2);\n"
+        ]
+      ],
+      [
+        222,
+        222,
+        [
+          "    ModernArt(surface,1);\n"
+        ]
+      ]
+    ]
+  ],
+  "game/src/text_00434C30.cpp": [
+    "479f63132579c4619d0bec7a6810daf3dc7208801d55f5a9dcca3cbbac3217cb",
+    "8b6b75d8438812734006dca275c262fc9c40a5f61b449b535f077fa70dd74739",
+    [
+      [
+        0,
+        0,
+        [
+          "extern \"C\" void ModernArt(int,int);\n"
+        ]
+      ],
+      [
+        561,
+        562,
+        [
+          "ModernArt(12,0);WindowBltToSprite(g_menuWindow,1,d,d,12,1);WindowScale(g_menuWindow,0,0);\n"
+        ]
+      ]
+    ]
+  ],
+  "port/settings.cpp": [
+    "af2d1ef8b630048ccdca58b2d7b5a507015a1f9f1c2bd9da086b2114880d9652",
+    "19541f4e86e4f468da417fe23a1fc2568cfd85d8083a298022e0d9e1f2a53553",
+    [
+      [
+        47,
+        48,
+        [
+          "    /* SETTING_VOLUME       */ { \"volume\", &PortOptions::volume, 0, 100, 100, 10, true, false },\n"
+        ]
+      ],
+      [
+        49,
+        50,
+        [
+          "    /* SETTING_DEAD_ZONE    */ { \"pad_dead_zone\", &PortOptions::deadZone, 10, 90, 50, 10, true, false },\n"
         ]
       ]
     ]

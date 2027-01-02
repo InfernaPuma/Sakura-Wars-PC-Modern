@@ -7,16 +7,23 @@ root = Path(__file__).resolve().parent
 names = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
 files = {root / n for n in names if n}
 allowed = {".cs", ".cpp", ".h", ".py", ".md", ".yml", ".txt"}
-images = {"docs/images/" + n + ".png" for n in ("dialogue", "display", "controller", "engine")}
+images = {"docs/images/" + n + ".png" for n in ("reading", "dialogue", "display", "controller", "engine")}
 errors = []
 for p in sorted(files):
     name = p.relative_to(root).as_posix()
     if p.is_symlink() or not p.is_file():
         errors.append("Missing file or link " + name)
         continue
+    if name in {"docs/images/english.webp","docs/images/japanese.webp"}:
+        head=p.read_bytes()[:12]
+        if head[:4]!=b"RIFF" or head[8:]!=b"WEBP":
+            errors.append("Bad screenshot " + name)
+        continue
     if name in images:
         if not p.read_bytes().startswith(b"\x89PNG\r\n\x1a\n"):
             errors.append("Bad image " + name)
+        continue
+    if p.parent == root / "translations" and p.suffix == ".tsv":
         continue
     if p.suffix not in allowed and name not in {"EngineChanges/edits.json", "LICENSE", "SHA256SUMS", ".gitattributes", ".gitignore"}:
         errors.append("Unexpected file " + name)
